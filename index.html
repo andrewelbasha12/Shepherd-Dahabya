@@ -198,7 +198,7 @@
               <tr>
                 <th class="p-3">المركب</th>
                 <th class="p-3">العميل / الشركة</th>
-                <th class="p-3">التواريخ</th>
+                <th class="p-3">التواريخ (الليالي)</th>
                 <th class="p-3">المسار</th>
                 <th class="p-3">الكباين والسويتات</th>
                 <th class="p-3">الإجمالي</th>
@@ -226,7 +226,7 @@
       <form id="booking-form" class="p-6 space-y-5 max-h-[82vh] overflow-y-auto">
         <input type="hidden" id="booking-id" />
 
-        <!-- Row 1: Vessel, Dates, Route -->
+        <!-- Row 1: Vessel, Dates, Nights Badge, Route -->
         <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">المركب</label>
@@ -237,11 +237,13 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">تاريخ المغادرة</label>
-            <input id="b-start" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            <input id="b-start" type="date" required onchange="recalcPrice()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">تاريخ العودة</label>
-            <input id="b-end" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            <label class="block text-xs font-bold text-slate-600 mb-1">
+              تاريخ العودة <span id="nights-badge" class="text-emerald-700 font-extrabold mr-1">(0 ليالي)</span>
+            </label>
+            <input id="b-end" type="date" required onchange="recalcPrice()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">المسار (Route)</label>
@@ -286,43 +288,43 @@
           </div>
         </div>
 
-        <!-- Row 4: Pricing (Cabins Single/Double + Suites Single/Double) -->
+        <!-- Row 4: Per Person Per Night Pricing -->
         <div class="bg-amber-50/60 p-4 rounded-xl border border-amber-200 space-y-3">
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">نظام التسعير</label>
               <select id="b-pricing-type" onchange="updatePricingUI(); recalcPrice();" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white font-bold">
-                <option value="unit">بالكابينة / السويت (سعر السنجل وسعر الدبل)</option>
-                <option value="person">بالفرد (سعر الفرد في السنجل والدبل)</option>
-                <option value="charter">تشارتر كامل (Full Charter)</option>
+                <option value="person_night">بالفرد في الليلة (Per Person / Night)</option>
+                <option value="unit_night">بالكابينة في الليلة (Per Cabin / Night)</option>
+                <option value="charter">تشارتر كامل للرحلة (Full Charter)</option>
               </select>
             </div>
             <div id="wrap-charter-price" class="hidden md:col-span-2">
-              <label class="block text-xs font-bold text-navy-900 mb-1">سعر التشارتر الإجمالي ($)</label>
+              <label class="block text-xs font-bold text-navy-900 mb-1">سعر التشارتر الإجمالي للرحلة ($)</label>
               <input id="b-charter-price" type="number" min="0" value="0" oninput="recalcPrice()"
                 class="w-full px-3 py-2 rounded-xl border border-navy-800 text-sm bg-white font-bold" />
             </div>
           </div>
 
-          <!-- 4 Separate Price Inputs -->
+          <!-- 4 Separate Per-Night Rate Inputs -->
           <div id="wrap-unit-prices" class="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div>
-              <label id="lbl-cab-s" class="block text-xs font-bold text-sky-800 mb-1">كابينة سنجل (فرد) $</label>
+              <label id="lbl-cab-s" class="block text-xs font-bold text-sky-800 mb-1">سعر الفرد - كابينة سنجل / ليلة ($)</label>
               <input id="b-cab-single" type="number" min="0" value="0" oninput="recalcPrice()"
                 class="w-full px-3 py-2 rounded-xl border border-sky-300 text-sm bg-white font-bold" />
             </div>
             <div>
-              <label id="lbl-cab-d" class="block text-xs font-bold text-emerald-800 mb-1">كابينة دبل (فردين) $</label>
+              <label id="lbl-cab-d" class="block text-xs font-bold text-emerald-800 mb-1">سعر الفرد - كابينة دبل / ليلة ($)</label>
               <input id="b-cab-double" type="number" min="0" value="0" oninput="recalcPrice()"
                 class="w-full px-3 py-2 rounded-xl border border-emerald-300 text-sm bg-white font-bold" />
             </div>
             <div>
-              <label id="lbl-sui-s" class="block text-xs font-bold text-purple-800 mb-1">سويت سنجل (فرد) $</label>
+              <label id="lbl-sui-s" class="block text-xs font-bold text-purple-800 mb-1">سعر الفرد - سويت سنجل / ليلة ($)</label>
               <input id="b-suite-single" type="number" min="0" value="0" oninput="recalcPrice()"
                 class="w-full px-3 py-2 rounded-xl border border-purple-300 text-sm bg-white font-bold" />
             </div>
             <div>
-              <label id="lbl-sui-d" class="block text-xs font-bold text-amber-800 mb-1">سويت دبل (فردين) $</label>
+              <label id="lbl-sui-d" class="block text-xs font-bold text-amber-800 mb-1">سعر الفرد - سويت دبل / ليلة ($)</label>
               <input id="b-suite-double" type="number" min="0" value="0" oninput="recalcPrice()"
                 class="w-full px-3 py-2 rounded-xl border border-amber-400 text-sm bg-white font-bold" />
             </div>
@@ -392,7 +394,6 @@
 
   <!-- ================= JAVASCRIPT ================= -->
   <script>
-    // Firebase Configuration
     const firebaseConfig = {
       apiKey: "AIzaSyAI6aOl-bTvRjEPj8boSb2xCNnWkbGBMx0",
       authDomain: "shepherd-dahabya-27d1c.firebaseapp.com",
@@ -407,7 +408,6 @@
     const auth = firebase.auth();
     const db = firebase.firestore();
 
-    // 8 Cabins + 2 Suites + Guide Cabin
     const UNITS = [
       { id: 'c1', label: 'كابينة 1', type: 'cabin' },
       { id: 'c2', label: 'كابينة 2', type: 'cabin' },
@@ -426,7 +426,7 @@
     let selectedVessel = 'Shepherd I';
     let currentMonth = new Date();
     let unsubscribeBookings = null;
-    let unitOccMap = {}; // { c1: 'double', s1: 'single' }
+    let unitOccMap = {};
 
     function showToast(msg, type = 'success') {
       const container = document.getElementById('toast-container');
@@ -436,6 +436,12 @@
       el.textContent = msg;
       container.appendChild(el);
       setTimeout(() => el.remove(), 3500);
+    }
+
+    function getNightsCount(startStr, endStr) {
+      if (!startStr || !endStr) return 1;
+      const diff = (new Date(endStr) - new Date(startStr)) / (1000 * 60 * 60 * 24);
+      return diff > 0 ? Math.round(diff) : 1;
     }
 
     // Auth
@@ -476,7 +482,6 @@
       }
     });
 
-    // Firestore Listener
     function startListeningBookings() {
       if (unsubscribeBookings) unsubscribeBookings();
       unsubscribeBookings = db.collection('bookings').onSnapshot(
@@ -608,13 +613,17 @@
         const total = Number(b.totalPrice || 0);
         const paid = Number(b.paidAmount || 0);
         const rem = Math.max(0, total - paid);
+        const nights = getNightsCount(b.startDate, b.endDate);
         const statusBadge = b.status === 'مؤكد' ? 'bg-emerald-100 text-emerald-700' : b.status === 'ملغي' ? 'bg-rose-100 text-rose-700' : 'bg-sky-100 text-sky-700';
 
         return `
           <tr class="hover:bg-slate-50">
             <td class="p-3 font-bold text-navy-900">${b.vessel || 'Shepherd I'}</td>
             <td class="p-3"><div class="font-bold">${b.clientName || '-'}</div>${b.agentName ? `<div class="text-[10px] text-amber-700">وسيط: ${b.agentName}</div>` : ''}</td>
-            <td class="p-3 whitespace-nowrap">${b.startDate || ''} ← ${b.endDate || ''}</td>
+            <td class="p-3 whitespace-nowrap">
+              <div>${b.startDate || ''} ← ${b.endDate || ''}</div>
+              <div class="text-[10px] text-slate-500 font-bold">${nights} ليالي</div>
+            </td>
             <td class="p-3">${b.route || '-'}</td>
             <td class="p-3">${formatUnitBreakdown(b)}</td>
             <td class="p-3 font-bold">$${total.toLocaleString()}</td>
@@ -629,16 +638,13 @@
       }).join('');
     }
 
-    // Modal & Units Selection
     function buildUnitsGrid(selected = [], types = {}) {
       unitOccMap = { ...types };
       const grid = document.getElementById('cabins-grid');
       grid.innerHTML = UNITS.map(u => {
         const isChecked = selected.includes(u.id);
         const occ = unitOccMap[u.id] || 'double';
-        const cardStyle = u.type === 'suite'
-          ? 'bg-purple-50 border-purple-300'
-          : u.type === 'guide' ? 'bg-amber-50 border-amber-300' : 'bg-white border-slate-200';
+        const cardStyle = u.type === 'suite' ? 'bg-purple-50 border-purple-300' : u.type === 'guide' ? 'bg-amber-50 border-amber-300' : 'bg-white border-slate-200';
         const textStyle = u.type === 'suite' ? 'text-purple-900' : u.type === 'guide' ? 'text-amber-800' : 'text-slate-800';
 
         return `
@@ -678,12 +684,7 @@
 
     function selectAllUnits(state, occ = 'double') {
       const selected = [];
-      UNITS.forEach(u => {
-        if (state && u.type !== 'guide') {
-          selected.push(u.id);
-          unitOccMap[u.id] = occ;
-        }
-      });
+      UNITS.forEach(u => { if (state && u.type !== 'guide') { selected.push(u.id); unitOccMap[u.id] = occ; } });
       buildUnitsGrid(selected, unitOccMap);
       recalcPrice();
     }
@@ -718,15 +719,20 @@
       document.getElementById('wrap-unit-prices').classList.toggle('hidden', isCharter);
       document.getElementById('wrap-charter-price').classList.toggle('hidden', !isCharter);
       if (!isCharter) {
-        const isPerson = type === 'person';
-        document.getElementById('lbl-cab-s').textContent = isPerson ? 'سعر الفرد - كابينة سنجل ($)' : 'سعر كابينة سنجل (فرد) ($)';
-        document.getElementById('lbl-cab-d').textContent = isPerson ? 'سعر الفرد - كابينة دبل ($)' : 'سعر كابينة دبل (فردين) ($)';
-        document.getElementById('lbl-sui-s').textContent = isPerson ? 'سعر الفرد - سويت سنجل ($)' : 'سعر سويت سنجل (فرد) ($)';
-        document.getElementById('lbl-sui-d').textContent = isPerson ? 'سعر الفرد - سويت دبل ($)' : 'سعر سويت دبل (فردين) ($)';
+        const isPerson = type === 'person_night';
+        document.getElementById('lbl-cab-s').textContent = isPerson ? 'سعر الفرد - كابينة سنجل / ليلة ($)' : 'سعر كابينة سنجل / ليلة ($)';
+        document.getElementById('lbl-cab-d').textContent = isPerson ? 'سعر الفرد - كابينة دبل / ليلة ($)' : 'سعر كابينة دبل / ليلة ($)';
+        document.getElementById('lbl-sui-s').textContent = isPerson ? 'سعر الفرد - سويت سنجل / ليلة ($)' : 'سعر سويت سنجل / ليلة ($)';
+        document.getElementById('lbl-sui-d').textContent = isPerson ? 'سعر الفرد - سويت دبل / ليلة ($)' : 'سعر سويت دبل / ليلة ($)';
       }
     }
 
     function recalcPrice() {
+      const start = document.getElementById('b-start').value;
+      const end = document.getElementById('b-end').value;
+      const nights = getNightsCount(start, end);
+      document.getElementById('nights-badge').textContent = `(${nights} ليالي)`;
+
       const type = document.getElementById('b-pricing-type').value;
       const { cabD, cabS, suiD, suiS } = getCounts();
       const pCabS = Number(document.getElementById('b-cab-single').value || 0);
@@ -736,9 +742,13 @@
       const pCharter = Number(document.getElementById('b-charter-price').value || 0);
 
       let total = 0;
-      if (type === 'charter') total = pCharter;
-      else if (type === 'unit') total = (cabS * pCabS) + (cabD * pCabD) + (suiS * pSuiS) + (suiD * pSuiD);
-      else if (type === 'person') total = (cabS * pCabS) + (cabD * 2 * pCabD) + (suiS * pSuiS) + (suiD * 2 * pSuiD);
+      if (type === 'charter') {
+        total = pCharter;
+      } else if (type === 'person_night') {
+        total = nights * ((cabS * pCabS) + (cabD * 2 * pCabD) + (suiS * pSuiS) + (suiD * 2 * pSuiD));
+      } else if (type === 'unit_night') {
+        total = nights * ((cabS * pCabS) + (cabD * pCabD) + (suiS * pSuiS) + (suiD * pSuiD));
+      }
 
       if (total > 0) document.getElementById('b-total').value = total;
       recalcFinancials();
@@ -757,6 +767,8 @@
       document.getElementById('booking-form').reset();
       document.getElementById('booking-id').value = '';
       document.getElementById('b-vessel').value = selectedVessel;
+      document.getElementById('b-pricing-type').value = 'person_night';
+      document.getElementById('nights-badge').textContent = '(1 ليلة)';
       document.getElementById('modal-title').textContent = 'إضافة رحلة / حجز جديد';
       updatePricingUI();
       buildUnitsGrid([], {});
@@ -781,7 +793,7 @@
       document.getElementById('b-client').value = b.clientName || '';
       document.getElementById('b-phone').value = b.phone || '';
       document.getElementById('b-guests').value = b.guests || 2;
-      document.getElementById('b-pricing-type').value = b.pricingType || 'unit';
+      document.getElementById('b-pricing-type').value = b.pricingType || 'person_night';
       document.getElementById('b-cab-single').value = b.cabSinglePrice || 0;
       document.getElementById('b-cab-double').value = b.cabDoublePrice || 0;
       document.getElementById('b-suite-single').value = b.suiteSinglePrice || 0;
@@ -794,6 +806,7 @@
       document.getElementById('b-comm-value').value = b.commValue || 0;
       document.getElementById('b-status').value = b.status || 'مؤكد';
       document.getElementById('b-notes').value = b.notes || '';
+      document.getElementById('nights-badge').textContent = `(${getNightsCount(b.startDate, b.endDate)} ليالي)`;
       document.getElementById('modal-title').textContent = 'تعديل الحجز';
       updatePricingUI();
       buildUnitsGrid(b.cabins || [], b.cabinTypes || {});
