@@ -5,15 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Shepherd Dahabiya | نظام إدارة الحجوزات والرحلات</title>
 
-  <!-- Google Fonts: Cairo -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
-
-  <!-- Font Awesome -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -39,7 +35,6 @@
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: #f1f5f9; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 6px; }
-    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
     .sticky-col { position: sticky; right: 0; z-index: 10; background: #ffffff; box-shadow: -2px 0 6px rgba(0,0,0,0.05); }
   </style>
 </head>
@@ -91,7 +86,7 @@
           </div>
           <div>
             <h1 class="text-lg font-extrabold text-gold-400 leading-tight">Shepherd Dahabiya</h1>
-            <p class="text-[11px] text-slate-400">إدارة الرحلات • الكباين (سنجل/دبل) • العمولات</p>
+            <p class="text-[11px] text-slate-400">8 كباين • 2 سويت • كابينة مرشد</p>
           </div>
         </div>
 
@@ -145,7 +140,7 @@
         </div>
       </section>
 
-      <!-- Timeline Controls -->
+      <!-- Timeline -->
       <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-2">
@@ -169,7 +164,7 @@
         </div>
       </section>
 
-      <!-- Bookings List & Filters -->
+      <!-- Bookings Table -->
       <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <h2 class="text-base font-extrabold text-navy-900">سجل الحجوزات التفصيلي</h2>
@@ -205,8 +200,7 @@
                 <th class="p-3">العميل / الشركة</th>
                 <th class="p-3">التواريخ</th>
                 <th class="p-3">المسار</th>
-                <th class="p-3">الكباين (دبل / سنجل)</th>
-                <th class="p-3">التسعير</th>
+                <th class="p-3">الكباين والسويتات</th>
                 <th class="p-3">الإجمالي</th>
                 <th class="p-3">العمولة</th>
                 <th class="p-3">المدفوع / المتبقي</th>
@@ -260,17 +254,17 @@
           </div>
         </div>
 
-        <!-- Row 2: Cabins Selection (Double/Single + Guide) -->
+        <!-- Row 2: 8 Cabins + 2 Suites + Guide -->
         <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <label class="text-xs font-extrabold text-slate-800">اختر الكباين وحدد نوعها (دبل فردين / سنجل فرد)</label>
-              <p id="cabins-summary-badge" class="text-[11px] text-slate-500 mt-0.5">مختار: 0 دبل • 0 سنجل</p>
+              <label class="text-xs font-extrabold text-slate-800">اختر الكباين والسويتات وحدد الإشغال (دبل فردين / سنجل فرد)</label>
+              <p id="cabins-summary-badge" class="text-[11px] text-slate-500 mt-0.5">مختار: 0</p>
             </div>
             <div class="flex gap-2">
-              <button type="button" onclick="selectAllCabins(true, 'double')" class="text-[11px] px-2.5 py-1 rounded-lg bg-navy-900 text-gold-400 font-bold">تحديد الكل دبل</button>
-              <button type="button" onclick="selectAllCabins(true, 'single')" class="text-[11px] px-2.5 py-1 rounded-lg bg-sky-700 text-white font-bold">تحديد الكل سنجل</button>
-              <button type="button" onclick="selectAllCabins(false)" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700 font-bold">إلغاء الكل</button>
+              <button type="button" onclick="selectAllUnits(true, 'double')" class="text-[11px] px-2.5 py-1 rounded-lg bg-navy-900 text-gold-400 font-bold">تحديد الكل دبل</button>
+              <button type="button" onclick="selectAllUnits(true, 'single')" class="text-[11px] px-2.5 py-1 rounded-lg bg-sky-700 text-white font-bold">تحديد الكل سنجل</button>
+              <button type="button" onclick="selectAllUnits(false)" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700 font-bold">إلغاء الكل</button>
             </div>
           </div>
           <div id="cabins-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5"></div>
@@ -287,31 +281,21 @@
             <input id="b-phone" type="text" placeholder="+20..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">إجمالي عدد الضيوف</label>
+            <label class="block text-xs font-bold text-slate-600 mb-1">إجمالي الضيوف</label>
             <input id="b-guests" type="number" min="1" value="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold" />
           </div>
         </div>
 
-        <!-- Row 4: Pricing Type (Single & Double Rates) -->
+        <!-- Row 4: Pricing (Cabins Single/Double + Suites Single/Double) -->
         <div class="bg-amber-50/60 p-4 rounded-xl border border-amber-200 space-y-3">
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">نظام التسعير</label>
-              <select id="b-pricing-type" onchange="updatePricingLabels(); recalcPrice();" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white font-bold">
-                <option value="cabin">بالكابينة (سعر السنجل وسعر الدبل)</option>
+              <select id="b-pricing-type" onchange="updatePricingUI(); recalcPrice();" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white font-bold">
+                <option value="unit">بالكابينة / السويت (سعر السنجل وسعر الدبل)</option>
                 <option value="person">بالفرد (سعر الفرد في السنجل والدبل)</option>
                 <option value="charter">تشارتر كامل (Full Charter)</option>
               </select>
-            </div>
-            <div id="wrap-single-price">
-              <label id="lbl-single-price" class="block text-xs font-bold text-sky-800 mb-1">سعر الكابينة السنجل (فرد) ($)</label>
-              <input id="b-single-price" type="number" min="0" value="0" oninput="recalcPrice()"
-                class="w-full px-3 py-2 rounded-xl border border-sky-300 text-sm bg-white font-bold" />
-            </div>
-            <div id="wrap-double-price">
-              <label id="lbl-double-price" class="block text-xs font-bold text-emerald-800 mb-1">سعر الكابينة الدبل (فردين) ($)</label>
-              <input id="b-double-price" type="number" min="0" value="0" oninput="recalcPrice()"
-                class="w-full px-3 py-2 rounded-xl border border-emerald-300 text-sm bg-white font-bold" />
             </div>
             <div id="wrap-charter-price" class="hidden md:col-span-2">
               <label class="block text-xs font-bold text-navy-900 mb-1">سعر التشارتر الإجمالي ($)</label>
@@ -320,6 +304,31 @@
             </div>
           </div>
 
+          <!-- 4 Separate Price Inputs -->
+          <div id="wrap-unit-prices" class="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div>
+              <label id="lbl-cab-s" class="block text-xs font-bold text-sky-800 mb-1">كابينة سنجل (فرد) $</label>
+              <input id="b-cab-single" type="number" min="0" value="0" oninput="recalcPrice()"
+                class="w-full px-3 py-2 rounded-xl border border-sky-300 text-sm bg-white font-bold" />
+            </div>
+            <div>
+              <label id="lbl-cab-d" class="block text-xs font-bold text-emerald-800 mb-1">كابينة دبل (فردين) $</label>
+              <input id="b-cab-double" type="number" min="0" value="0" oninput="recalcPrice()"
+                class="w-full px-3 py-2 rounded-xl border border-emerald-300 text-sm bg-white font-bold" />
+            </div>
+            <div>
+              <label id="lbl-sui-s" class="block text-xs font-bold text-purple-800 mb-1">سويت سنجل (فرد) $</label>
+              <input id="b-suite-single" type="number" min="0" value="0" oninput="recalcPrice()"
+                class="w-full px-3 py-2 rounded-xl border border-purple-300 text-sm bg-white font-bold" />
+            </div>
+            <div>
+              <label id="lbl-sui-d" class="block text-xs font-bold text-amber-800 mb-1">سويت دبل (فردين) $</label>
+              <input id="b-suite-double" type="number" min="0" value="0" oninput="recalcPrice()"
+                class="w-full px-3 py-2 rounded-xl border border-amber-400 text-sm bg-white font-bold" />
+            </div>
+          </div>
+
+          <!-- Totals & Paid -->
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-amber-200/70">
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">السعر الإجمالي النهائي ($)</label>
@@ -337,7 +346,7 @@
             </div>
           </div>
 
-          <!-- Commission Tracking -->
+          <!-- Commission -->
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-amber-200/70">
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">اسم الوسيط / الـ DMC</label>
@@ -383,6 +392,7 @@
 
   <!-- ================= JAVASCRIPT ================= -->
   <script>
+    // Firebase Configuration
     const firebaseConfig = {
       apiKey: "AIzaSyAI6aOl-bTvRjEPj8boSb2xCNnWkbGBMx0",
       authDomain: "shepherd-dahabya-27d1c.firebaseapp.com",
@@ -397,20 +407,26 @@
     const auth = firebase.auth();
     const db = firebase.firestore();
 
-    const CABINS = [
-      { id: 'c1', label: 'كابينة 1' }, { id: 'c2', label: 'كابينة 2' },
-      { id: 'c3', label: 'كابينة 3' }, { id: 'c4', label: 'كابينة 4' },
-      { id: 'c5', label: 'كابينة 5' }, { id: 'c6', label: 'كابينة 6' },
-      { id: 'c7', label: 'كابينة 7' }, { id: 'c8', label: 'كابينة 8' },
-      { id: 'c9', label: 'كابينة 9' }, { id: 'c10', label: 'كابينة 10' },
-      { id: 'guide', label: 'كابينة المرشد' }
+    // 8 Cabins + 2 Suites + Guide Cabin
+    const UNITS = [
+      { id: 'c1', label: 'كابينة 1', type: 'cabin' },
+      { id: 'c2', label: 'كابينة 2', type: 'cabin' },
+      { id: 'c3', label: 'كابينة 3', type: 'cabin' },
+      { id: 'c4', label: 'كابينة 4', type: 'cabin' },
+      { id: 'c5', label: 'كابينة 5', type: 'cabin' },
+      { id: 'c6', label: 'كابينة 6', type: 'cabin' },
+      { id: 'c7', label: 'كابينة 7', type: 'cabin' },
+      { id: 'c8', label: 'كابينة 8', type: 'cabin' },
+      { id: 's1', label: 'سويت 1 (Suite)', type: 'suite' },
+      { id: 's2', label: 'سويت 2 (Suite)', type: 'suite' },
+      { id: 'guide', label: 'كابينة المرشد', type: 'guide' }
     ];
 
     let bookings = [];
     let selectedVessel = 'Shepherd I';
     let currentMonth = new Date();
     let unsubscribeBookings = null;
-    let cabinOccupancyMap = {};
+    let unitOccMap = {}; // { c1: 'double', s1: 'single' }
 
     function showToast(msg, type = 'success') {
       const container = document.getElementById('toast-container');
@@ -422,6 +438,7 @@
       setTimeout(() => el.remove(), 3500);
     }
 
+    // Auth
     document.getElementById('login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const email = document.getElementById('login-email').value.trim();
@@ -433,9 +450,9 @@
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>جاري الدخول...</span>';
       try {
         await auth.signInWithEmailAndPassword(email, password);
-        showToast('تم تسجيل الدخول بنجاح');
+        showToast('أهلاً بك يا أندرو باشا');
       } catch (err) {
-        errBox.textContent = 'خطأ في البريد الإلكتروني أو كلمة المرور: ' + err.message;
+        errBox.textContent = 'خطأ في الدخول: ' + err.message;
         errBox.classList.remove('hidden');
       } finally {
         btn.disabled = false;
@@ -459,6 +476,7 @@
       }
     });
 
+    // Firestore Listener
     function startListeningBookings() {
       if (unsubscribeBookings) unsubscribeBookings();
       unsubscribeBookings = db.collection('bookings').onSnapshot(
@@ -513,7 +531,7 @@
       const monthNames = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
       document.getElementById('current-month-label').textContent = `${monthNames[month]} ${year}`;
 
-      let headHtml = '<tr><th class="p-2.5 text-right sticky-col min-w-[110px] border-b border-slate-200">الكابينة</th>';
+      let headHtml = '<tr><th class="p-2.5 text-right sticky-col min-w-[125px] border-b border-slate-200">الكابينة / السويت</th>';
       for (let d = 1; d <= daysInMonth; d++) headHtml += `<th class="p-1.5 text-center border-b border-r border-slate-200 min-w-[28px]">${d}</th>`;
       headHtml += '</tr>';
       document.getElementById('timeline-head').innerHTML = headHtml;
@@ -521,18 +539,21 @@
       const vesselBookings = bookings.filter(b => (b.vessel || 'Shepherd I') === selectedVessel && b.status !== 'ملغي');
       let bodyHtml = '';
 
-      CABINS.forEach(cabin => {
-        const isGuide = cabin.id === 'guide';
-        bodyHtml += `<tr class="${isGuide ? 'bg-amber-50/40' : ''}">`;
-        bodyHtml += `<td class="p-2 font-bold sticky-col border-l border-slate-200 ${isGuide ? 'text-amber-700' : 'text-navy-900'}">${cabin.label}</td>`;
+      UNITS.forEach(u => {
+        const rowBg = u.type === 'suite' ? 'bg-purple-50/40' : u.type === 'guide' ? 'bg-amber-50/40' : '';
+        const txtCol = u.type === 'suite' ? 'text-purple-800' : u.type === 'guide' ? 'text-amber-700' : 'text-navy-900';
+        bodyHtml += `<tr class="${rowBg}">`;
+        bodyHtml += `<td class="p-2 font-bold sticky-col border-l border-slate-200 ${txtCol}">${u.label}</td>`;
 
         for (let d = 1; d <= daysInMonth; d++) {
           const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-          const match = vesselBookings.find(b => Array.isArray(b.cabins) && b.cabins.includes(cabin.id) && b.startDate <= dateStr && b.endDate >= dateStr);
+          const match = vesselBookings.find(b => Array.isArray(b.cabins) && b.cabins.includes(u.id) && b.startDate <= dateStr && b.endDate >= dateStr);
           if (match) {
-            const occ = (match.cabinTypes && match.cabinTypes[cabin.id]) === 'single' ? 'سنجل' : 'دبل';
-            const bg = match.status === 'مؤكد' ? (isGuide ? 'bg-amber-500' : 'bg-emerald-500') : 'bg-sky-400';
-            bodyHtml += `<td onclick="editBooking('${match.id}')" title="${match.clientName} (${isGuide ? 'مرشد' : occ})" class="p-1 border-r border-slate-100 cursor-pointer"><div class="h-5 rounded ${bg} hover:opacity-80 flex items-center justify-center text-[9px] text-white font-bold">${isGuide ? 'G' : (occ === 'سنجل' ? 'S' : 'D')}</div></td>`;
+            const occ = (match.cabinTypes && match.cabinTypes[u.id]) === 'single' ? 'سنجل' : 'دبل';
+            const bg = match.status === 'مؤكد'
+              ? (u.type === 'suite' ? 'bg-purple-600' : u.type === 'guide' ? 'bg-amber-500' : 'bg-emerald-500')
+              : 'bg-sky-400';
+            bodyHtml += `<td onclick="editBooking('${match.id}')" title="${match.clientName} (${u.type === 'guide' ? 'مرشد' : occ})" class="p-1 border-r border-slate-100 cursor-pointer"><div class="h-5 rounded ${bg} hover:opacity-80 flex items-center justify-center text-[9px] text-white font-bold">${u.type === 'guide' ? 'G' : (occ === 'سنجل' ? 'S' : 'D')}</div></td>`;
           } else {
             bodyHtml += `<td class="p-1 border-r border-slate-100"></td>`;
           }
@@ -542,20 +563,24 @@
       document.getElementById('timeline-body').innerHTML = bodyHtml;
     }
 
-    function formatCabinBreakdown(b) {
-      const cabins = b.cabins || [];
+    function formatUnitBreakdown(b) {
+      const list = b.cabins || [];
       const types = b.cabinTypes || {};
-      let dCount = 0, sCount = 0, hasGuide = false;
-      cabins.forEach(id => {
-        if (id === 'guide') hasGuide = true;
-        else if (types[id] === 'single') sCount++;
-        else dCount++;
+      let cD = 0, cS = 0, sD = 0, sS = 0, g = false;
+      list.forEach(id => {
+        const u = UNITS.find(x => x.id === id);
+        if (!u) return;
+        if (u.type === 'guide') g = true;
+        else if (u.type === 'suite') { if (types[id] === 'single') sS++; else sD++; }
+        else { if (types[id] === 'single') cS++; else cD++; }
       });
       const parts = [];
-      if (dCount) parts.push(`<span class="text-emerald-700 font-bold">${dCount} دبل</span>`);
-      if (sCount) parts.push(`<span class="text-sky-700 font-bold">${sCount} سنجل</span>`);
-      if (hasGuide) parts.push(`<span class="text-amber-700 font-bold">+ مرشد</span>`);
-      return parts.length ? parts.join(' • ') : `${cabins.length} كابينة`;
+      if (cD) parts.push(`<span class="text-emerald-700 font-bold">${cD} كابينة دبل</span>`);
+      if (cS) parts.push(`<span class="text-sky-700 font-bold">${cS} كابينة سنجل</span>`);
+      if (sD) parts.push(`<span class="text-purple-700 font-bold">${sD} سويت دبل</span>`);
+      if (sS) parts.push(`<span class="text-fuchsia-700 font-bold">${sS} سويت سنجل</span>`);
+      if (g) parts.push(`<span class="text-amber-700 font-bold">+ مرشد</span>`);
+      return parts.length ? parts.join(' • ') : `${list.length} وحدة`;
     }
 
     function renderTable() {
@@ -574,7 +599,7 @@
 
       const tbody = document.getElementById('bookings-table-body');
       if (!filtered.length) {
-        tbody.innerHTML = '<tr><td colspan="11" class="p-6 text-center text-slate-400">لا توجد حجوزات مطابقة</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="10" class="p-6 text-center text-slate-400">لا توجد حجوزات مطابقة</td></tr>';
         return;
       }
 
@@ -583,7 +608,6 @@
         const total = Number(b.totalPrice || 0);
         const paid = Number(b.paidAmount || 0);
         const rem = Math.max(0, total - paid);
-        const pricingLabel = b.pricingType === 'person' ? 'بالفرد' : b.pricingType === 'charter' ? 'تشارتر' : 'بالكابينة';
         const statusBadge = b.status === 'مؤكد' ? 'bg-emerald-100 text-emerald-700' : b.status === 'ملغي' ? 'bg-rose-100 text-rose-700' : 'bg-sky-100 text-sky-700';
 
         return `
@@ -592,8 +616,7 @@
             <td class="p-3"><div class="font-bold">${b.clientName || '-'}</div>${b.agentName ? `<div class="text-[10px] text-amber-700">وسيط: ${b.agentName}</div>` : ''}</td>
             <td class="p-3 whitespace-nowrap">${b.startDate || ''} ← ${b.endDate || ''}</td>
             <td class="p-3">${b.route || '-'}</td>
-            <td class="p-3 whitespace-nowrap">${formatCabinBreakdown(b)}</td>
-            <td class="p-3"><div>${pricingLabel}</div>${b.pricingType !== 'charter' && (b.singlePrice || b.doublePrice) ? `<div class="text-[10px] text-slate-500">S:$${b.singlePrice || 0} | D:$${b.doublePrice || 0}</div>` : ''}</td>
+            <td class="p-3">${formatUnitBreakdown(b)}</td>
             <td class="p-3 font-bold">$${total.toLocaleString()}</td>
             <td class="p-3 text-amber-700 font-bold">$${comm.toLocaleString()}</td>
             <td class="p-3"><span class="text-emerald-600 font-bold">$${paid.toLocaleString()}</span> / <span class="text-rose-600 font-bold">$${rem.toLocaleString()}</span></td>
@@ -606,98 +629,117 @@
       }).join('');
     }
 
-    function buildCabinsGrid(selected = [], types = {}) {
-      cabinOccupancyMap = { ...types };
+    // Modal & Units Selection
+    function buildUnitsGrid(selected = [], types = {}) {
+      unitOccMap = { ...types };
       const grid = document.getElementById('cabins-grid');
-      grid.innerHTML = CABINS.map(c => {
-        const isChecked = selected.includes(c.id);
-        const isGuide = c.id === 'guide';
-        const occ = cabinOccupancyMap[c.id] || 'double';
+      grid.innerHTML = UNITS.map(u => {
+        const isChecked = selected.includes(u.id);
+        const occ = unitOccMap[u.id] || 'double';
+        const cardStyle = u.type === 'suite'
+          ? 'bg-purple-50 border-purple-300'
+          : u.type === 'guide' ? 'bg-amber-50 border-amber-300' : 'bg-white border-slate-200';
+        const textStyle = u.type === 'suite' ? 'text-purple-900' : u.type === 'guide' ? 'text-amber-800' : 'text-slate-800';
+
         return `
-          <div class="p-2 rounded-xl border ${isGuide ? 'bg-amber-50 border-amber-300' : 'bg-white border-slate-200'} flex flex-col gap-1.5">
-            <label class="flex items-center gap-1.5 cursor-pointer text-xs font-bold ${isGuide ? 'text-amber-800' : 'text-slate-800'}">
-              <input type="checkbox" name="cabin" value="${c.id}" ${isChecked ? 'checked' : ''} onchange="onCabinToggle('${c.id}', this.checked)" class="accent-navy-900" />
-              <span>${c.label}</span>
+          <div class="p-2 rounded-xl border ${cardStyle} flex flex-col gap-1.5">
+            <label class="flex items-center gap-1.5 cursor-pointer text-xs font-bold ${textStyle}">
+              <input type="checkbox" name="unit" value="${u.id}" ${isChecked ? 'checked' : ''} onchange="onUnitToggle('${u.id}', this.checked)" class="accent-navy-900" />
+              <span>${u.label}</span>
             </label>
-            ${!isGuide ? `
-              <div id="occ-wrap-${c.id}" class="${isChecked ? 'flex' : 'hidden'} gap-1">
-                <button type="button" onclick="setCabinOcc('${c.id}', 'double')" class="flex-1 py-0.5 rounded text-[10px] font-bold transition ${occ === 'double' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600'}">دبل (2)</button>
-                <button type="button" onclick="setCabinOcc('${c.id}', 'single')" class="flex-1 py-0.5 rounded text-[10px] font-bold transition ${occ === 'single' ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-600'}">سنجل (1)</button>
+            ${u.type !== 'guide' ? `
+              <div id="occ-wrap-${u.id}" class="${isChecked ? 'flex' : 'hidden'} gap-1">
+                <button type="button" onclick="setUnitOcc('${u.id}', 'double')"
+                  class="flex-1 py-0.5 rounded text-[10px] font-bold transition ${occ === 'double' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600'}">دبل (2)</button>
+                <button type="button" onclick="setUnitOcc('${u.id}', 'single')"
+                  class="flex-1 py-0.5 rounded text-[10px] font-bold transition ${occ === 'single' ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-600'}">سنجل (1)</button>
               </div>
             ` : `<span class="text-[10px] text-amber-700">مرشد سياحي</span>`}
           </div>`;
       }).join('');
-      updateCabinSummaryAndGuests();
+      updateUnitSummary();
     }
 
-    function onCabinToggle(id, checked) {
+    function onUnitToggle(id, checked) {
       if (id !== 'guide') {
-        if (checked && !cabinOccupancyMap[id]) cabinOccupancyMap[id] = 'double';
+        if (checked && !unitOccMap[id]) unitOccMap[id] = 'double';
         const wrap = document.getElementById(`occ-wrap-${id}`);
         if (wrap) { wrap.classList.toggle('hidden', !checked); wrap.classList.toggle('flex', checked); }
       }
-      updateCabinSummaryAndGuests();
+      updateUnitSummary();
       recalcPrice();
     }
 
-    function setCabinOcc(id, occ) {
-      cabinOccupancyMap[id] = occ;
-      buildCabinsGrid(getSelectedCabins(), cabinOccupancyMap);
+    function setUnitOcc(id, occ) {
+      unitOccMap[id] = occ;
+      buildUnitsGrid(getSelectedUnits(), unitOccMap);
       recalcPrice();
     }
 
-    function selectAllCabins(state, occ = 'double') {
+    function selectAllUnits(state, occ = 'double') {
       const selected = [];
-      CABINS.forEach(c => { if (state && c.id !== 'guide') { selected.push(c.id); cabinOccupancyMap[c.id] = occ; } });
-      buildCabinsGrid(selected, cabinOccupancyMap);
+      UNITS.forEach(u => {
+        if (state && u.type !== 'guide') {
+          selected.push(u.id);
+          unitOccMap[u.id] = occ;
+        }
+      });
+      buildUnitsGrid(selected, unitOccMap);
       recalcPrice();
     }
 
-    function getSelectedCabins() {
-      return Array.from(document.querySelectorAll('input[name="cabin"]:checked')).map(cb => cb.value);
+    function getSelectedUnits() {
+      return Array.from(document.querySelectorAll('input[name="unit"]:checked')).map(cb => cb.value);
     }
 
-    function getCabinCounts() {
-      let doubleCount = 0, singleCount = 0;
-      getSelectedCabins().forEach(id => {
-        if (id === 'guide') return;
-        if (cabinOccupancyMap[id] === 'single') singleCount++;
-        else doubleCount++;
+    function getCounts() {
+      let cabD = 0, cabS = 0, suiD = 0, suiS = 0;
+      getSelectedUnits().forEach(id => {
+        const u = UNITS.find(x => x.id === id);
+        if (!u || u.type === 'guide') return;
+        const isSingle = unitOccMap[id] === 'single';
+        if (u.type === 'suite') { if (isSingle) suiS++; else suiD++; }
+        else { if (isSingle) cabS++; else cabD++; }
       });
-      return { doubleCount, singleCount };
+      return { cabD, cabS, suiD, suiS };
     }
 
-    function updateCabinSummaryAndGuests() {
-      const { doubleCount, singleCount } = getCabinCounts();
-      const totalGuests = (doubleCount * 2) + singleCount;
-      document.getElementById('cabins-summary-badge').textContent = `مختار: ${doubleCount} دبل • ${singleCount} سنجل (إجمالي الضيوف: ${totalGuests})`;
-      if (totalGuests > 0) document.getElementById('b-guests').value = totalGuests;
+    function updateUnitSummary() {
+      const { cabD, cabS, suiD, suiS } = getCounts();
+      const guests = (cabD * 2) + cabS + (suiD * 2) + suiS;
+      document.getElementById('cabins-summary-badge').textContent =
+        `كباين: ${cabD} دبل / ${cabS} سنجل • سويت: ${suiD} دبل / ${suiS} سنجل (الضيوف: ${guests})`;
+      if (guests > 0) document.getElementById('b-guests').value = guests;
     }
 
-    function updatePricingLabels() {
+    function updatePricingUI() {
       const type = document.getElementById('b-pricing-type').value;
-      const wSingle = document.getElementById('wrap-single-price');
-      const wDouble = document.getElementById('wrap-double-price');
-      const wCharter = document.getElementById('wrap-charter-price');
-      if (type === 'charter') {
-        wSingle.classList.add('hidden'); wDouble.classList.add('hidden'); wCharter.classList.remove('hidden');
-      } else {
-        wSingle.classList.remove('hidden'); wDouble.classList.remove('hidden'); wCharter.classList.add('hidden');
-        document.getElementById('lbl-single-price').textContent = type === 'person' ? 'سعر الفرد في الكابينة السنجل ($)' : 'سعر الكابينة السنجل (فرد) ($)';
-        document.getElementById('lbl-double-price').textContent = type === 'person' ? 'سعر الفرد في الكابينة الدبل ($)' : 'سعر الكابينة الدبل (فردين) ($)';
+      const isCharter = type === 'charter';
+      document.getElementById('wrap-unit-prices').classList.toggle('hidden', isCharter);
+      document.getElementById('wrap-charter-price').classList.toggle('hidden', !isCharter);
+      if (!isCharter) {
+        const isPerson = type === 'person';
+        document.getElementById('lbl-cab-s').textContent = isPerson ? 'سعر الفرد - كابينة سنجل ($)' : 'سعر كابينة سنجل (فرد) ($)';
+        document.getElementById('lbl-cab-d').textContent = isPerson ? 'سعر الفرد - كابينة دبل ($)' : 'سعر كابينة دبل (فردين) ($)';
+        document.getElementById('lbl-sui-s').textContent = isPerson ? 'سعر الفرد - سويت سنجل ($)' : 'سعر سويت سنجل (فرد) ($)';
+        document.getElementById('lbl-sui-d').textContent = isPerson ? 'سعر الفرد - سويت دبل ($)' : 'سعر سويت دبل (فردين) ($)';
       }
     }
 
     function recalcPrice() {
       const type = document.getElementById('b-pricing-type').value;
-      const { doubleCount, singleCount } = getCabinCounts();
-      const sPrice = Number(document.getElementById('b-single-price').value || 0);
-      const dPrice = Number(document.getElementById('b-double-price').value || 0);
-      const cPrice = Number(document.getElementById('b-charter-price').value || 0);
+      const { cabD, cabS, suiD, suiS } = getCounts();
+      const pCabS = Number(document.getElementById('b-cab-single').value || 0);
+      const pCabD = Number(document.getElementById('b-cab-double').value || 0);
+      const pSuiS = Number(document.getElementById('b-suite-single').value || 0);
+      const pSuiD = Number(document.getElementById('b-suite-double').value || 0);
+      const pCharter = Number(document.getElementById('b-charter-price').value || 0);
+
       let total = 0;
-      if (type === 'charter') total = cPrice;
-      else if (type === 'cabin') total = (singleCount * sPrice) + (doubleCount * dPrice);
-      else if (type === 'person') total = (singleCount * sPrice) + (doubleCount * 2 * dPrice);
+      if (type === 'charter') total = pCharter;
+      else if (type === 'unit') total = (cabS * pCabS) + (cabD * pCabD) + (suiS * pSuiS) + (suiD * pSuiD);
+      else if (type === 'person') total = (cabS * pCabS) + (cabD * 2 * pCabD) + (suiS * pSuiS) + (suiD * 2 * pSuiD);
+
       if (total > 0) document.getElementById('b-total').value = total;
       recalcFinancials();
     }
@@ -716,8 +758,8 @@
       document.getElementById('booking-id').value = '';
       document.getElementById('b-vessel').value = selectedVessel;
       document.getElementById('modal-title').textContent = 'إضافة رحلة / حجز جديد';
-      updatePricingLabels();
-      buildCabinsGrid([], {});
+      updatePricingUI();
+      buildUnitsGrid([], {});
       recalcFinancials();
       document.getElementById('booking-modal').classList.remove('hidden');
       document.getElementById('booking-modal').classList.add('flex');
@@ -739,9 +781,11 @@
       document.getElementById('b-client').value = b.clientName || '';
       document.getElementById('b-phone').value = b.phone || '';
       document.getElementById('b-guests').value = b.guests || 2;
-      document.getElementById('b-pricing-type').value = b.pricingType || 'cabin';
-      document.getElementById('b-single-price').value = b.singlePrice || 0;
-      document.getElementById('b-double-price').value = b.doublePrice || 0;
+      document.getElementById('b-pricing-type').value = b.pricingType || 'unit';
+      document.getElementById('b-cab-single').value = b.cabSinglePrice || 0;
+      document.getElementById('b-cab-double').value = b.cabDoublePrice || 0;
+      document.getElementById('b-suite-single').value = b.suiteSinglePrice || 0;
+      document.getElementById('b-suite-double').value = b.suiteDoublePrice || 0;
       document.getElementById('b-charter-price').value = b.charterPrice || b.totalPrice || 0;
       document.getElementById('b-total').value = b.totalPrice || 0;
       document.getElementById('b-paid').value = b.paidAmount || 0;
@@ -751,8 +795,8 @@
       document.getElementById('b-status').value = b.status || 'مؤكد';
       document.getElementById('b-notes').value = b.notes || '';
       document.getElementById('modal-title').textContent = 'تعديل الحجز';
-      updatePricingLabels();
-      buildCabinsGrid(b.cabins || [], b.cabinTypes || {});
+      updatePricingUI();
+      buildUnitsGrid(b.cabins || [], b.cabinTypes || {});
       recalcFinancials();
       document.getElementById('booking-modal').classList.remove('hidden');
       document.getElementById('booking-modal').classList.add('flex');
@@ -760,10 +804,10 @@
 
     document.getElementById('booking-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const cabins = getSelectedCabins();
-      if (!cabins.length) { showToast('اختار كابينة واحدة على الأقل', 'error'); return; }
+      const cabins = getSelectedUnits();
+      if (!cabins.length) { showToast('اختار كابينة أو سويت واحد على الأقل', 'error'); return; }
       const cabinTypes = {};
-      cabins.forEach(id => { if (id !== 'guide') cabinTypes[id] = cabinOccupancyMap[id] || 'double'; });
+      cabins.forEach(id => { if (id !== 'guide') cabinTypes[id] = unitOccMap[id] || 'double'; });
 
       const id = document.getElementById('booking-id').value;
       const data = {
@@ -776,8 +820,10 @@
         phone: document.getElementById('b-phone').value.trim(),
         guests: Number(document.getElementById('b-guests').value || 1),
         pricingType: document.getElementById('b-pricing-type').value,
-        singlePrice: Number(document.getElementById('b-single-price').value || 0),
-        doublePrice: Number(document.getElementById('b-double-price').value || 0),
+        cabSinglePrice: Number(document.getElementById('b-cab-single').value || 0),
+        cabDoublePrice: Number(document.getElementById('b-cab-double').value || 0),
+        suiteSinglePrice: Number(document.getElementById('b-suite-single').value || 0),
+        suiteDoublePrice: Number(document.getElementById('b-suite-double').value || 0),
         charterPrice: Number(document.getElementById('b-charter-price').value || 0),
         totalPrice: Number(document.getElementById('b-total').value || 0),
         paidAmount: Number(document.getElementById('b-paid').value || 0),
