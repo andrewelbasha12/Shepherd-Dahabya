@@ -19,20 +19,10 @@
     tailwind.config = {
       theme: {
         extend: {
-          fontFamily: {
-            sans: ['Cairo', 'sans-serif'],
-          },
+          fontFamily: { sans: ['Cairo', 'sans-serif'] },
           colors: {
-            gold: {
-              400: '#e5c158',
-              500: '#d4af37',
-              600: '#b89427',
-            },
-            navy: {
-              800: '#162032',
-              900: '#0f172a',
-              950: '#080d1a',
-            }
+            gold: { 400: '#e5c158', 500: '#d4af37', 600: '#b89427' },
+            navy: { 800: '#162032', 900: '#0f172a', 950: '#080d1a' }
           }
         }
       }
@@ -45,26 +35,16 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
   <style>
-    body {
-      font-family: 'Cairo', sans-serif;
-      background-color: #f8fafc;
-    }
+    body { font-family: 'Cairo', sans-serif; background-color: #f8fafc; }
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: #f1f5f9; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 6px; }
     ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-    .sticky-col {
-      position: sticky;
-      right: 0;
-      z-index: 10;
-      background: #ffffff;
-      box-shadow: -2px 0 6px rgba(0, 0, 0, 0.05);
-    }
+    .sticky-col { position: sticky; right: 0; z-index: 10; background: #ffffff; box-shadow: -2px 0 6px rgba(0,0,0,0.05); }
   </style>
 </head>
 <body class="text-slate-800 antialiased">
 
-  <!-- Toast Notification -->
   <div id="toast-container" class="fixed top-4 left-4 z-50 flex flex-col gap-2"></div>
 
   <!-- ================= LOGIN SCREEN ================= -->
@@ -111,7 +91,7 @@
           </div>
           <div>
             <h1 class="text-lg font-extrabold text-gold-400 leading-tight">Shepherd Dahabiya</h1>
-            <p class="text-[11px] text-slate-400">إدارة الرحلات • الكباين • العمولات</p>
+            <p class="text-[11px] text-slate-400">إدارة الرحلات • الكباين (سنجل/دبل) • العمولات</p>
           </div>
         </div>
 
@@ -170,27 +150,17 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-2">
             <button onclick="switchVessel('Shepherd I')" id="tab-s1"
-              class="px-4 py-2 rounded-xl text-sm font-bold transition bg-navy-900 text-gold-400">
-              Shepherd I
-            </button>
+              class="px-4 py-2 rounded-xl text-sm font-bold transition bg-navy-900 text-gold-400">Shepherd I</button>
             <button onclick="switchVessel('Shepherd II')" id="tab-s2"
-              class="px-4 py-2 rounded-xl text-sm font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200">
-              Shepherd II
-            </button>
+              class="px-4 py-2 rounded-xl text-sm font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200">Shepherd II</button>
           </div>
-
           <div class="flex items-center gap-2">
-            <button onclick="changeMonth(-1)" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200">
-              <i class="fa-solid fa-chevron-right"></i>
-            </button>
+            <button onclick="changeMonth(-1)" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200"><i class="fa-solid fa-chevron-right"></i></button>
             <span id="current-month-label" class="font-bold text-navy-900 min-w-[130px] text-center"></span>
-            <button onclick="changeMonth(1)" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200">
-              <i class="fa-solid fa-chevron-left"></i>
-            </button>
+            <button onclick="changeMonth(1)" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200"><i class="fa-solid fa-chevron-left"></i></button>
           </div>
         </div>
 
-        <!-- Timeline Grid -->
         <div class="overflow-x-auto border border-slate-200 rounded-xl">
           <table class="w-full text-xs border-collapse">
             <thead id="timeline-head" class="bg-slate-50 text-slate-600"></thead>
@@ -235,7 +205,7 @@
                 <th class="p-3">العميل / الشركة</th>
                 <th class="p-3">التواريخ</th>
                 <th class="p-3">المسار</th>
-                <th class="p-3">الكباين</th>
+                <th class="p-3">الكباين (دبل / سنجل)</th>
                 <th class="p-3">التسعير</th>
                 <th class="p-3">الإجمالي</th>
                 <th class="p-3">العمولة</th>
@@ -253,15 +223,13 @@
 
   <!-- ================= BOOKING MODAL ================= -->
   <div id="booking-modal" class="fixed inset-0 bg-black/60 z-40 hidden items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl w-full max-w-3xl shadow-2xl overflow-hidden my-8">
+    <div class="bg-white rounded-2xl w-full max-w-4xl shadow-2xl overflow-hidden my-8">
       <div class="bg-navy-950 text-white px-6 py-4 flex items-center justify-between">
         <h3 id="modal-title" class="font-extrabold text-gold-400">إضافة رحلة / حجز جديد</h3>
-        <button onclick="closeBookingModal()" class="text-slate-400 hover:text-white">
-          <i class="fa-solid fa-xmark text-lg"></i>
-        </button>
+        <button onclick="closeBookingModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
 
-      <form id="booking-form" class="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+      <form id="booking-form" class="p-6 space-y-5 max-h-[82vh] overflow-y-auto">
         <input type="hidden" id="booking-id" />
 
         <!-- Row 1: Vessel, Dates, Route -->
@@ -275,11 +243,11 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">تاريخ المغادرة</label>
-            <input id="b-start" type="date" required onchange="recalcPrice()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            <input id="b-start" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">تاريخ العودة</label>
-            <input id="b-end" type="date" required onchange="recalcPrice()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            <input id="b-end" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">المسار (Route)</label>
@@ -292,16 +260,20 @@
           </div>
         </div>
 
-        <!-- Row 2: Cabins Selection (1-10 + Guide Cabin) -->
-        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
-          <div class="flex items-center justify-between mb-2">
-            <label class="text-xs font-bold text-slate-700">اختر الكباين المحجوزة</label>
+        <!-- Row 2: Cabins Selection (Double/Single + Guide) -->
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <label class="text-xs font-extrabold text-slate-800">اختر الكباين وحدد نوعها (دبل فردين / سنجل فرد)</label>
+              <p id="cabins-summary-badge" class="text-[11px] text-slate-500 mt-0.5">مختار: 0 دبل • 0 سنجل</p>
+            </div>
             <div class="flex gap-2">
-              <button type="button" onclick="selectAllCabins(true)" class="text-[11px] px-2.5 py-1 rounded-lg bg-navy-900 text-gold-400 font-bold">تحديد الكل (تشارتر)</button>
+              <button type="button" onclick="selectAllCabins(true, 'double')" class="text-[11px] px-2.5 py-1 rounded-lg bg-navy-900 text-gold-400 font-bold">تحديد الكل دبل</button>
+              <button type="button" onclick="selectAllCabins(true, 'single')" class="text-[11px] px-2.5 py-1 rounded-lg bg-sky-700 text-white font-bold">تحديد الكل سنجل</button>
               <button type="button" onclick="selectAllCabins(false)" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700 font-bold">إلغاء الكل</button>
             </div>
           </div>
-          <div id="cabins-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
+          <div id="cabins-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5"></div>
         </div>
 
         <!-- Row 3: Client Details -->
@@ -315,38 +287,58 @@
             <input id="b-phone" type="text" placeholder="+20..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">عدد الضيوف</label>
-            <input id="b-guests" type="number" min="1" value="2" oninput="recalcPrice()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            <label class="block text-xs font-bold text-slate-600 mb-1">إجمالي عدد الضيوف</label>
+            <input id="b-guests" type="number" min="1" value="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold" />
           </div>
         </div>
 
-        <!-- Row 4: Pricing Type & Calculation -->
-        <div class="bg-amber-50/50 p-4 rounded-xl border border-amber-200/70 space-y-3">
-          <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+        <!-- Row 4: Pricing Type (Single & Double Rates) -->
+        <div class="bg-amber-50/60 p-4 rounded-xl border border-amber-200 space-y-3">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">نظام التسعير</label>
-              <select id="b-pricing-type" onchange="recalcPrice()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
-                <option value="cabin">بالكابينة (Per Cabin)</option>
-                <option value="person">بالفرد (Per Person)</option>
+              <label class="block text-xs font-bold text-slate-700 mb-1">نظام التسعير</label>
+              <select id="b-pricing-type" onchange="updatePricingLabels(); recalcPrice();" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white font-bold">
+                <option value="cabin">بالكابينة (سعر السنجل وسعر الدبل)</option>
+                <option value="person">بالفرد (سعر الفرد في السنجل والدبل)</option>
                 <option value="charter">تشارتر كامل (Full Charter)</option>
               </select>
             </div>
+            <div id="wrap-single-price">
+              <label id="lbl-single-price" class="block text-xs font-bold text-sky-800 mb-1">سعر الكابينة السنجل (فرد) ($)</label>
+              <input id="b-single-price" type="number" min="0" value="0" oninput="recalcPrice()"
+                class="w-full px-3 py-2 rounded-xl border border-sky-300 text-sm bg-white font-bold" />
+            </div>
+            <div id="wrap-double-price">
+              <label id="lbl-double-price" class="block text-xs font-bold text-emerald-800 mb-1">سعر الكابينة الدبل (فردين) ($)</label>
+              <input id="b-double-price" type="number" min="0" value="0" oninput="recalcPrice()"
+                class="w-full px-3 py-2 rounded-xl border border-emerald-300 text-sm bg-white font-bold" />
+            </div>
+            <div id="wrap-charter-price" class="hidden md:col-span-2">
+              <label class="block text-xs font-bold text-navy-900 mb-1">سعر التشارتر الإجمالي ($)</label>
+              <input id="b-charter-price" type="number" min="0" value="0" oninput="recalcPrice()"
+                class="w-full px-3 py-2 rounded-xl border border-navy-800 text-sm bg-white font-bold" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-amber-200/70">
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">سعر الوحدة ($)</label>
-              <input id="b-unit-price" type="number" min="0" value="0" oninput="recalcPrice()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+              <label class="block text-xs font-bold text-slate-700 mb-1">السعر الإجمالي النهائي ($)</label>
+              <input id="b-total" type="number" min="0" value="0" oninput="recalcFinancials()"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-extrabold text-emerald-700 bg-white" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">السعر الإجمالي ($)</label>
-              <input id="b-total" type="number" min="0" value="0" oninput="recalcFinancials()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold bg-white" />
+              <label class="block text-xs font-bold text-slate-700 mb-1">المدفوع ($)</label>
+              <input id="b-paid" type="number" min="0" value="0" oninput="recalcFinancials()"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
             </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">المدفوع ($)</label>
-              <input id="b-paid" type="number" min="0" value="0" oninput="recalcFinancials()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+            <div class="flex flex-col justify-center bg-white px-3 py-2 rounded-xl border border-slate-200">
+              <span class="text-[11px] text-slate-500">صافي بعد العمولة / المتبقي</span>
+              <span id="b-summary-calc" class="text-xs font-extrabold text-navy-900">صافي: $0 | متبقي: $0</span>
             </div>
           </div>
 
           <!-- Commission Tracking -->
-          <div class="grid grid-cols-1 md:grid-cols-4 gap-3 pt-2 border-t border-amber-200/60">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-amber-200/70">
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">اسم الوسيط / الـ DMC</label>
               <input id="b-agent" type="text" placeholder="اختياري" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
@@ -361,10 +353,6 @@
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">قيمة العمولة</label>
               <input id="b-comm-value" type="number" min="0" value="0" oninput="recalcFinancials()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
-            </div>
-            <div class="flex flex-col justify-center bg-white px-3 py-2 rounded-xl border border-slate-200">
-              <span class="text-[11px] text-slate-500">صافي بعد العمولة / المتبقي</span>
-              <span id="b-summary-calc" class="text-xs font-extrabold text-navy-900">صافي: $0 | متبقي: $0</span>
             </div>
           </div>
         </div>
@@ -395,7 +383,6 @@
 
   <!-- ================= JAVASCRIPT ================= -->
   <script>
-    // 1. Firebase Configuration (Your Project Credentials)
     const firebaseConfig = {
       apiKey: "AIzaSyAI6aOl-bTvRjEPj8boSb2xCNnWkbGBMx0",
       authDomain: "shepherd-dahabya-27d1c.firebaseapp.com",
@@ -410,18 +397,12 @@
     const auth = firebase.auth();
     const db = firebase.firestore();
 
-    // 2. App State
     const CABINS = [
-      { id: 'c1', label: 'كابينة 1' },
-      { id: 'c2', label: 'كابينة 2' },
-      { id: 'c3', label: 'كابينة 3' },
-      { id: 'c4', label: 'كابينة 4' },
-      { id: 'c5', label: 'كابينة 5' },
-      { id: 'c6', label: 'كابينة 6' },
-      { id: 'c7', label: 'كابينة 7' },
-      { id: 'c8', label: 'كابينة 8' },
-      { id: 'c9', label: 'كابينة 9' },
-      { id: 'c10', label: 'كابينة 10' },
+      { id: 'c1', label: 'كابينة 1' }, { id: 'c2', label: 'كابينة 2' },
+      { id: 'c3', label: 'كابينة 3' }, { id: 'c4', label: 'كابينة 4' },
+      { id: 'c5', label: 'كابينة 5' }, { id: 'c6', label: 'كابينة 6' },
+      { id: 'c7', label: 'كابينة 7' }, { id: 'c8', label: 'كابينة 8' },
+      { id: 'c9', label: 'كابينة 9' }, { id: 'c10', label: 'كابينة 10' },
       { id: 'guide', label: 'كابينة المرشد' }
     ];
 
@@ -429,30 +410,27 @@
     let selectedVessel = 'Shepherd I';
     let currentMonth = new Date();
     let unsubscribeBookings = null;
+    let cabinOccupancyMap = {};
 
-    // 3. Toast Helper
     function showToast(msg, type = 'success') {
       const container = document.getElementById('toast-container');
       const el = document.createElement('div');
       const colors = type === 'error' ? 'bg-rose-600 text-white' : 'bg-navy-900 text-gold-400 border border-gold-500/40';
-      el.className = `px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold ${colors} transition-all`;
+      el.className = `px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold ${colors}`;
       el.textContent = msg;
       container.appendChild(el);
       setTimeout(() => el.remove(), 3500);
     }
 
-    // 4. Auth Handling
     document.getElementById('login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const email = document.getElementById('login-email').value.trim();
       const password = document.getElementById('login-password').value;
       const errBox = document.getElementById('login-error');
       const btn = document.getElementById('login-btn');
-
       errBox.classList.add('hidden');
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>جاري الدخول...</span>';
-
       try {
         await auth.signInWithEmailAndPassword(email, password);
         showToast('تم تسجيل الدخول بنجاح');
@@ -481,7 +459,6 @@
       }
     });
 
-    // 5. Firestore Real-Time Listener
     function startListeningBookings() {
       if (unsubscribeBookings) unsubscribeBookings();
       unsubscribeBookings = db.collection('bookings').onSnapshot(
@@ -489,24 +466,16 @@
           bookings = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
           renderAll();
         },
-        (err) => {
-          showToast('خطأ في قراءة البيانات: ' + err.message, 'error');
-        }
+        (err) => showToast('خطأ في قراءة البيانات: ' + err.message, 'error')
       );
     }
 
-    // 6. Render Functions
-    function renderAll() {
-      renderKPIs();
-      renderTimeline();
-      renderTable();
-    }
+    function renderAll() { renderKPIs(); renderTimeline(); renderTable(); }
 
     function calcCommission(b) {
       const total = Number(b.totalPrice || 0);
       const val = Number(b.commValue || 0);
-      if (b.commType === 'percent') return Math.round((total * val) / 100);
-      return val;
+      return b.commType === 'percent' ? Math.round((total * val) / 100) : val;
     }
 
     function renderKPIs() {
@@ -514,7 +483,6 @@
       const gross = active.reduce((s, b) => s + Number(b.totalPrice || 0), 0);
       const comm = active.reduce((s, b) => s + calcCommission(b), 0);
       const paid = active.reduce((s, b) => s + Number(b.paidAmount || 0), 0);
-
       document.getElementById('kpi-count').textContent = active.length;
       document.getElementById('kpi-gross').textContent = '$' + gross.toLocaleString();
       document.getElementById('kpi-comm').textContent = '$' + comm.toLocaleString();
@@ -542,19 +510,14 @@
       const year = currentMonth.getFullYear();
       const month = currentMonth.getMonth();
       const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-      const monthNames = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+      const monthNames = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
       document.getElementById('current-month-label').textContent = `${monthNames[month]} ${year}`;
 
-      // Header
       let headHtml = '<tr><th class="p-2.5 text-right sticky-col min-w-[110px] border-b border-slate-200">الكابينة</th>';
-      for (let d = 1; d <= daysInMonth; d++) {
-        headHtml += `<th class="p-1.5 text-center border-b border-r border-slate-200 min-w-[28px]">${d}</th>`;
-      }
+      for (let d = 1; d <= daysInMonth; d++) headHtml += `<th class="p-1.5 text-center border-b border-r border-slate-200 min-w-[28px]">${d}</th>`;
       headHtml += '</tr>';
       document.getElementById('timeline-head').innerHTML = headHtml;
 
-      // Body
       const vesselBookings = bookings.filter(b => (b.vessel || 'Shepherd I') === selectedVessel && b.status !== 'ملغي');
       let bodyHtml = '';
 
@@ -565,24 +528,34 @@
 
         for (let d = 1; d <= daysInMonth; d++) {
           const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-          const match = vesselBookings.find(b =>
-            Array.isArray(b.cabins) &&
-            b.cabins.includes(cabin.id) &&
-            b.startDate <= dateStr &&
-            b.endDate >= dateStr
-          );
-
+          const match = vesselBookings.find(b => Array.isArray(b.cabins) && b.cabins.includes(cabin.id) && b.startDate <= dateStr && b.endDate >= dateStr);
           if (match) {
+            const occ = (match.cabinTypes && match.cabinTypes[cabin.id]) === 'single' ? 'سنجل' : 'دبل';
             const bg = match.status === 'مؤكد' ? (isGuide ? 'bg-amber-500' : 'bg-emerald-500') : 'bg-sky-400';
-            bodyHtml += `<td onclick="editBooking('${match.id}')" title="${match.clientName} (${match.route || ''})" class="p-1 border-r border-slate-100 cursor-pointer"><div class="h-5 rounded ${bg} hover:opacity-80"></div></td>`;
+            bodyHtml += `<td onclick="editBooking('${match.id}')" title="${match.clientName} (${isGuide ? 'مرشد' : occ})" class="p-1 border-r border-slate-100 cursor-pointer"><div class="h-5 rounded ${bg} hover:opacity-80 flex items-center justify-center text-[9px] text-white font-bold">${isGuide ? 'G' : (occ === 'سنجل' ? 'S' : 'D')}</div></td>`;
           } else {
             bodyHtml += `<td class="p-1 border-r border-slate-100"></td>`;
           }
         }
         bodyHtml += '</tr>';
       });
-
       document.getElementById('timeline-body').innerHTML = bodyHtml;
+    }
+
+    function formatCabinBreakdown(b) {
+      const cabins = b.cabins || [];
+      const types = b.cabinTypes || {};
+      let dCount = 0, sCount = 0, hasGuide = false;
+      cabins.forEach(id => {
+        if (id === 'guide') hasGuide = true;
+        else if (types[id] === 'single') sCount++;
+        else dCount++;
+      });
+      const parts = [];
+      if (dCount) parts.push(`<span class="text-emerald-700 font-bold">${dCount} دبل</span>`);
+      if (sCount) parts.push(`<span class="text-sky-700 font-bold">${sCount} سنجل</span>`);
+      if (hasGuide) parts.push(`<span class="text-amber-700 font-bold">+ مرشد</span>`);
+      return parts.length ? parts.join(' • ') : `${cabins.length} كابينة`;
     }
 
     function renderTable() {
@@ -611,54 +584,72 @@
         const paid = Number(b.paidAmount || 0);
         const rem = Math.max(0, total - paid);
         const pricingLabel = b.pricingType === 'person' ? 'بالفرد' : b.pricingType === 'charter' ? 'تشارتر' : 'بالكابينة';
-        const statusBadge = b.status === 'مؤكد'
-          ? 'bg-emerald-100 text-emerald-700'
-          : b.status === 'ملغي' ? 'bg-rose-100 text-rose-700' : 'bg-sky-100 text-sky-700';
+        const statusBadge = b.status === 'مؤكد' ? 'bg-emerald-100 text-emerald-700' : b.status === 'ملغي' ? 'bg-rose-100 text-rose-700' : 'bg-sky-100 text-sky-700';
 
         return `
           <tr class="hover:bg-slate-50">
             <td class="p-3 font-bold text-navy-900">${b.vessel || 'Shepherd I'}</td>
-            <td class="p-3">
-              <div class="font-bold">${b.clientName || '-'}</div>
-              ${b.agentName ? `<div class="text-[10px] text-amber-700">وسيط: ${b.agentName}</div>` : ''}
-            </td>
+            <td class="p-3"><div class="font-bold">${b.clientName || '-'}</div>${b.agentName ? `<div class="text-[10px] text-amber-700">وسيط: ${b.agentName}</div>` : ''}</td>
             <td class="p-3 whitespace-nowrap">${b.startDate || ''} ← ${b.endDate || ''}</td>
             <td class="p-3">${b.route || '-'}</td>
-            <td class="p-3">${(b.cabins || []).length} كابينة</td>
-            <td class="p-3">${pricingLabel}</td>
+            <td class="p-3 whitespace-nowrap">${formatCabinBreakdown(b)}</td>
+            <td class="p-3"><div>${pricingLabel}</div>${b.pricingType !== 'charter' && (b.singlePrice || b.doublePrice) ? `<div class="text-[10px] text-slate-500">S:$${b.singlePrice || 0} | D:$${b.doublePrice || 0}</div>` : ''}</td>
             <td class="p-3 font-bold">$${total.toLocaleString()}</td>
             <td class="p-3 text-amber-700 font-bold">$${comm.toLocaleString()}</td>
-            <td class="p-3">
-              <span class="text-emerald-600 font-bold">$${paid.toLocaleString()}</span> /
-              <span class="text-rose-600 font-bold">$${rem.toLocaleString()}</span>
-            </td>
+            <td class="p-3"><span class="text-emerald-600 font-bold">$${paid.toLocaleString()}</span> / <span class="text-rose-600 font-bold">$${rem.toLocaleString()}</span></td>
             <td class="p-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${statusBadge}">${b.status || 'مؤكد'}</span></td>
             <td class="p-3 text-center whitespace-nowrap">
               <button onclick="editBooking('${b.id}')" class="text-sky-600 hover:text-sky-800 mx-1"><i class="fa-solid fa-pen-to-square"></i></button>
               <button onclick="deleteBooking('${b.id}')" class="text-rose-600 hover:text-rose-800 mx-1"><i class="fa-solid fa-trash"></i></button>
             </td>
-          </tr>
-        `;
+          </tr>`;
       }).join('');
     }
 
-    // 7. Modal & Form Logic
-    function buildCabinsGrid(selected = []) {
+    function buildCabinsGrid(selected = [], types = {}) {
+      cabinOccupancyMap = { ...types };
       const grid = document.getElementById('cabins-grid');
       grid.innerHTML = CABINS.map(c => {
-        const checked = selected.includes(c.id) ? 'checked' : '';
+        const isChecked = selected.includes(c.id);
         const isGuide = c.id === 'guide';
+        const occ = cabinOccupancyMap[c.id] || 'double';
         return `
-          <label class="flex items-center gap-1.5 p-2 rounded-lg border cursor-pointer text-xs font-bold ${isGuide ? 'bg-amber-50 border-amber-300 text-amber-800' : 'bg-white border-slate-200 text-slate-700'}">
-            <input type="checkbox" name="cabin" value="${c.id}" ${checked} onchange="recalcPrice()" class="accent-navy-900" />
-            <span>${c.label}</span>
-          </label>
-        `;
+          <div class="p-2 rounded-xl border ${isGuide ? 'bg-amber-50 border-amber-300' : 'bg-white border-slate-200'} flex flex-col gap-1.5">
+            <label class="flex items-center gap-1.5 cursor-pointer text-xs font-bold ${isGuide ? 'text-amber-800' : 'text-slate-800'}">
+              <input type="checkbox" name="cabin" value="${c.id}" ${isChecked ? 'checked' : ''} onchange="onCabinToggle('${c.id}', this.checked)" class="accent-navy-900" />
+              <span>${c.label}</span>
+            </label>
+            ${!isGuide ? `
+              <div id="occ-wrap-${c.id}" class="${isChecked ? 'flex' : 'hidden'} gap-1">
+                <button type="button" onclick="setCabinOcc('${c.id}', 'double')" class="flex-1 py-0.5 rounded text-[10px] font-bold transition ${occ === 'double' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600'}">دبل (2)</button>
+                <button type="button" onclick="setCabinOcc('${c.id}', 'single')" class="flex-1 py-0.5 rounded text-[10px] font-bold transition ${occ === 'single' ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-600'}">سنجل (1)</button>
+              </div>
+            ` : `<span class="text-[10px] text-amber-700">مرشد سياحي</span>`}
+          </div>`;
       }).join('');
+      updateCabinSummaryAndGuests();
     }
 
-    function selectAllCabins(state) {
-      document.querySelectorAll('input[name="cabin"]').forEach(cb => cb.checked = state);
+    function onCabinToggle(id, checked) {
+      if (id !== 'guide') {
+        if (checked && !cabinOccupancyMap[id]) cabinOccupancyMap[id] = 'double';
+        const wrap = document.getElementById(`occ-wrap-${id}`);
+        if (wrap) { wrap.classList.toggle('hidden', !checked); wrap.classList.toggle('flex', checked); }
+      }
+      updateCabinSummaryAndGuests();
+      recalcPrice();
+    }
+
+    function setCabinOcc(id, occ) {
+      cabinOccupancyMap[id] = occ;
+      buildCabinsGrid(getSelectedCabins(), cabinOccupancyMap);
+      recalcPrice();
+    }
+
+    function selectAllCabins(state, occ = 'double') {
+      const selected = [];
+      CABINS.forEach(c => { if (state && c.id !== 'guide') { selected.push(c.id); cabinOccupancyMap[c.id] = occ; } });
+      buildCabinsGrid(selected, cabinOccupancyMap);
       recalcPrice();
     }
 
@@ -666,20 +657,48 @@
       return Array.from(document.querySelectorAll('input[name="cabin"]:checked')).map(cb => cb.value);
     }
 
+    function getCabinCounts() {
+      let doubleCount = 0, singleCount = 0;
+      getSelectedCabins().forEach(id => {
+        if (id === 'guide') return;
+        if (cabinOccupancyMap[id] === 'single') singleCount++;
+        else doubleCount++;
+      });
+      return { doubleCount, singleCount };
+    }
+
+    function updateCabinSummaryAndGuests() {
+      const { doubleCount, singleCount } = getCabinCounts();
+      const totalGuests = (doubleCount * 2) + singleCount;
+      document.getElementById('cabins-summary-badge').textContent = `مختار: ${doubleCount} دبل • ${singleCount} سنجل (إجمالي الضيوف: ${totalGuests})`;
+      if (totalGuests > 0) document.getElementById('b-guests').value = totalGuests;
+    }
+
+    function updatePricingLabels() {
+      const type = document.getElementById('b-pricing-type').value;
+      const wSingle = document.getElementById('wrap-single-price');
+      const wDouble = document.getElementById('wrap-double-price');
+      const wCharter = document.getElementById('wrap-charter-price');
+      if (type === 'charter') {
+        wSingle.classList.add('hidden'); wDouble.classList.add('hidden'); wCharter.classList.remove('hidden');
+      } else {
+        wSingle.classList.remove('hidden'); wDouble.classList.remove('hidden'); wCharter.classList.add('hidden');
+        document.getElementById('lbl-single-price').textContent = type === 'person' ? 'سعر الفرد في الكابينة السنجل ($)' : 'سعر الكابينة السنجل (فرد) ($)';
+        document.getElementById('lbl-double-price').textContent = type === 'person' ? 'سعر الفرد في الكابينة الدبل ($)' : 'سعر الكابينة الدبل (فردين) ($)';
+      }
+    }
+
     function recalcPrice() {
       const type = document.getElementById('b-pricing-type').value;
-      const unit = Number(document.getElementById('b-unit-price').value || 0);
-      if (unit > 0) {
-        let total = unit;
-        if (type === 'cabin') {
-          const count = getSelectedCabins().filter(id => id !== 'guide').length || 1;
-          total = unit * count;
-        } else if (type === 'person') {
-          const guests = Number(document.getElementById('b-guests').value || 1);
-          total = unit * guests;
-        }
-        document.getElementById('b-total').value = total;
-      }
+      const { doubleCount, singleCount } = getCabinCounts();
+      const sPrice = Number(document.getElementById('b-single-price').value || 0);
+      const dPrice = Number(document.getElementById('b-double-price').value || 0);
+      const cPrice = Number(document.getElementById('b-charter-price').value || 0);
+      let total = 0;
+      if (type === 'charter') total = cPrice;
+      else if (type === 'cabin') total = (singleCount * sPrice) + (doubleCount * dPrice);
+      else if (type === 'person') total = (singleCount * sPrice) + (doubleCount * 2 * dPrice);
+      if (total > 0) document.getElementById('b-total').value = total;
       recalcFinancials();
     }
 
@@ -689,9 +708,7 @@
       const commType = document.getElementById('b-comm-type').value;
       const commVal = Number(document.getElementById('b-comm-value').value || 0);
       const comm = commType === 'percent' ? Math.round((total * commVal) / 100) : commVal;
-      const net = total - comm;
-      const rem = Math.max(0, total - paid);
-      document.getElementById('b-summary-calc').textContent = `صافي: $${net.toLocaleString()} | متبقي: $${rem.toLocaleString()}`;
+      document.getElementById('b-summary-calc').textContent = `صافي: $${(total - comm).toLocaleString()} | متبقي: $${Math.max(0, total - paid).toLocaleString()}`;
     }
 
     function openBookingModal() {
@@ -699,7 +716,8 @@
       document.getElementById('booking-id').value = '';
       document.getElementById('b-vessel').value = selectedVessel;
       document.getElementById('modal-title').textContent = 'إضافة رحلة / حجز جديد';
-      buildCabinsGrid([]);
+      updatePricingLabels();
+      buildCabinsGrid([], {});
       recalcFinancials();
       document.getElementById('booking-modal').classList.remove('hidden');
       document.getElementById('booking-modal').classList.add('flex');
@@ -722,7 +740,9 @@
       document.getElementById('b-phone').value = b.phone || '';
       document.getElementById('b-guests').value = b.guests || 2;
       document.getElementById('b-pricing-type').value = b.pricingType || 'cabin';
-      document.getElementById('b-unit-price').value = b.unitPrice || 0;
+      document.getElementById('b-single-price').value = b.singlePrice || 0;
+      document.getElementById('b-double-price').value = b.doublePrice || 0;
+      document.getElementById('b-charter-price').value = b.charterPrice || b.totalPrice || 0;
       document.getElementById('b-total').value = b.totalPrice || 0;
       document.getElementById('b-paid').value = b.paidAmount || 0;
       document.getElementById('b-agent').value = b.agentName || '';
@@ -731,7 +751,8 @@
       document.getElementById('b-status').value = b.status || 'مؤكد';
       document.getElementById('b-notes').value = b.notes || '';
       document.getElementById('modal-title').textContent = 'تعديل الحجز';
-      buildCabinsGrid(b.cabins || []);
+      updatePricingLabels();
+      buildCabinsGrid(b.cabins || [], b.cabinTypes || {});
       recalcFinancials();
       document.getElementById('booking-modal').classList.remove('hidden');
       document.getElementById('booking-modal').classList.add('flex');
@@ -740,10 +761,9 @@
     document.getElementById('booking-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const cabins = getSelectedCabins();
-      if (!cabins.length) {
-        showToast('اختار كابينة واحدة على الأقل', 'error');
-        return;
-      }
+      if (!cabins.length) { showToast('اختار كابينة واحدة على الأقل', 'error'); return; }
+      const cabinTypes = {};
+      cabins.forEach(id => { if (id !== 'guide') cabinTypes[id] = cabinOccupancyMap[id] || 'double'; });
 
       const id = document.getElementById('booking-id').value;
       const data = {
@@ -751,12 +771,14 @@
         startDate: document.getElementById('b-start').value,
         endDate: document.getElementById('b-end').value,
         route: document.getElementById('b-route').value,
-        cabins,
+        cabins, cabinTypes,
         clientName: document.getElementById('b-client').value.trim(),
         phone: document.getElementById('b-phone').value.trim(),
         guests: Number(document.getElementById('b-guests').value || 1),
         pricingType: document.getElementById('b-pricing-type').value,
-        unitPrice: Number(document.getElementById('b-unit-price').value || 0),
+        singlePrice: Number(document.getElementById('b-single-price').value || 0),
+        doublePrice: Number(document.getElementById('b-double-price').value || 0),
+        charterPrice: Number(document.getElementById('b-charter-price').value || 0),
         totalPrice: Number(document.getElementById('b-total').value || 0),
         paidAmount: Number(document.getElementById('b-paid').value || 0),
         agentName: document.getElementById('b-agent').value.trim(),
@@ -768,39 +790,24 @@
       };
 
       try {
-        if (id) {
-          await db.collection('bookings').doc(id).update(data);
-          showToast('تم تحديث الحجز بنجاح');
-        } else {
-          data.createdAt = firebase.firestore.FieldValue.serverTimestamp();
-          await db.collection('bookings').add(data);
-          showToast('تم إضافة الحجز بنجاح');
-        }
+        if (id) { await db.collection('bookings').doc(id).update(data); showToast('تم تحديث الحجز بنجاح'); }
+        else { data.createdAt = firebase.firestore.FieldValue.serverTimestamp(); await db.collection('bookings').add(data); showToast('تم إضافة الحجز بنجاح'); }
         closeBookingModal();
-      } catch (err) {
-        showToast('حصل خطأ في الحفظ: ' + err.message, 'error');
-      }
+      } catch (err) { showToast('حصل خطأ في الحفظ: ' + err.message, 'error'); }
     });
 
     async function deleteBooking(id) {
       if (!confirm('متأكد إنك عايز تمسح الحجز ده؟')) return;
-      try {
-        await db.collection('bookings').doc(id).delete();
-        showToast('تم مسح الحجز');
-      } catch (err) {
-        showToast('خطأ في المسح: ' + err.message, 'error');
-      }
+      try { await db.collection('bookings').doc(id).delete(); showToast('تم مسح الحجز'); }
+      catch (err) { showToast('خطأ في المسح: ' + err.message, 'error'); }
     }
 
-    // 8. Backup & Restore
     function exportBackup() {
       const blob = new Blob([JSON.stringify(bookings, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url;
-      a.download = `shepherd-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
+      a.href = url; a.download = `shepherd-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click(); URL.revokeObjectURL(url);
       showToast('تم تحميل النسخة الاحتياطية');
     }
 
@@ -812,14 +819,9 @@
         try {
           const list = JSON.parse(e.target.result);
           if (!Array.isArray(list)) throw new Error('ملف غير صالح');
-          for (const item of list) {
-            const { id, ...rest } = item;
-            await db.collection('bookings').add(rest);
-          }
+          for (const item of list) { const { id, ...rest } = item; await db.collection('bookings').add(rest); }
           showToast(`تم استيراد ${list.length} حجز بنجاح`);
-        } catch (err) {
-          showToast('خطأ في الاستيراد: ' + err.message, 'error');
-        }
+        } catch (err) { showToast('خطأ في الاستيراد: ' + err.message, 'error'); }
       };
       reader.readAsText(file);
     }
