@@ -3,397 +3,684 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Shepherd Dahabiya | نظام إدارة الحجوزات والرحلات</title>
-
+  <title>Shepherd Dahabiya | نظام إدارة رحلات وحجوزات المراكب</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cairo -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
-  <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
-          fontFamily: { sans: ['Cairo', 'sans-serif'] },
+          fontFamily: { cairo: ['Cairo', 'sans-serif'] },
           colors: {
-            gold: { 400: '#e5c158', 500: '#d4af37', 600: '#b89427' },
-            navy: { 800: '#162032', 900: '#0f172a', 950: '#080d1a' }
+            navy: { 800: '#1e3a5f', 900: '#0f172a', 950: '#080e1a' },
+            gold: { 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' }
           }
         }
       }
     };
   </script>
 
-  <!-- Firebase Compat SDKs -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-
   <style>
-    body { font-family: 'Cairo', sans-serif; background-color: #f8fafc; }
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
     ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #f1f5f9; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 6px; }
-    .sticky-col { position: sticky; right: 0; z-index: 10; background: #ffffff; box-shadow: -2px 0 6px rgba(0,0,0,0.05); }
+    ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 8px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    @keyframes fadeInScale {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-animate { animation: fadeInScale 0.2s ease-out forwards; }
+
+    .sticky-col-rtl {
+      position: sticky;
+      right: 0;
+      z-index: 20;
+      box-shadow: -4px 0 12px -2px rgba(15, 23, 42, 0.08);
+    }
+
+    .charter-locked-pattern {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(217, 119, 6, 0.14),
+        rgba(217, 119, 6, 0.14) 6px,
+        rgba(254, 243, 199, 0.55) 6px,
+        rgba(254, 243, 199, 0.55) 12px
+      );
+    }
+
+    .booking-bar-hover {
+      filter: brightness(1.08);
+      box-shadow: 0 0 0 2px #0f172a, 0 4px 12px rgba(15, 23, 42, 0.28);
+      z-index: 16 !important;
+    }
   </style>
 </head>
-<body class="text-slate-800 antialiased">
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-800">
 
-  <div id="toast-container" class="fixed top-4 left-4 z-50 flex flex-col gap-2"></div>
-
-  <!-- ================= LOGIN SCREEN ================= -->
-  <section id="login-screen" class="min-h-screen bg-navy-950 flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-navy-900 border border-slate-800 rounded-2xl shadow-2xl p-8 text-white">
-      <div class="text-center mb-6">
-        <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-gold-500/15 border border-gold-500/40 flex items-center justify-center text-gold-400 text-2xl">
-          <i class="fa-solid fa-sailboat"></i>
+  <!-- ==================== 1. LOGIN SCREEN ==================== -->
+  <div id="loginScreen" class="fixed inset-0 z-50 bg-gradient-to-br from-[#080e1a] via-[#0f172a] to-[#1e3a5f] flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-amber-500/20 modal-animate my-auto">
+      <div class="bg-gradient-to-l from-[#0f172a] to-[#1e3a5f] p-6 text-center text-white border-b border-amber-500/30">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/25 mb-3">
+          <svg class="w-8 h-8 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l1.5 2.5a2 2 0 001.72 1h11.56a2 2 0 001.72-1L21 17M4 13l8-4 8 4M4 13v4m16-4v4M12 9V4m0 0h4l-1 2.5L16 9h-4" />
+          </svg>
         </div>
-        <h1 class="text-2xl font-extrabold text-gold-400">Shepherd Dahabiya</h1>
-        <p class="text-sm text-slate-400 mt-1">نظام إدارة الحجوزات والرحلات السحابي</p>
+        <h1 class="text-xl font-black tracking-tight">Shepherd Dahabiya</h1>
+        <p class="text-xs text-amber-300 font-bold mt-1">نظام إدارة رحلات وحجوزات المراكب أونلاين</p>
       </div>
 
-      <form id="login-form" class="space-y-4">
-        <div>
-          <label class="block text-xs text-slate-300 mb-1">البريد الإلكتروني</label>
-          <input id="login-email" type="email" required placeholder="name@example.com"
-            class="w-full px-4 py-2.5 rounded-xl bg-navy-800 border border-slate-700 text-white focus:outline-none focus:border-gold-500" />
-        </div>
-        <div>
-          <label class="block text-xs text-slate-300 mb-1">كلمة المرور</label>
-          <input id="login-password" type="password" required placeholder="••••••••"
-            class="w-full px-4 py-2.5 rounded-xl bg-navy-800 border border-slate-700 text-white focus:outline-none focus:border-gold-500" />
-        </div>
-        <div id="login-error" class="hidden text-xs text-rose-400 bg-rose-950/60 border border-rose-800 rounded-lg p-2.5"></div>
-        <button type="submit" id="login-btn"
-          class="w-full py-3 rounded-xl bg-gold-500 hover:bg-gold-600 text-navy-950 font-bold transition flex items-center justify-center gap-2">
-          <i class="fa-solid fa-cloud"></i>
-          <span>تسجيل الدخول السحابي (Firebase)</span>
-        </button>
-      </form>
-    </div>
-  </section>
-
-  <!-- ================= MAIN APP ================= -->
-  <div id="app-screen" class="hidden min-h-screen flex flex-col">
-
-    <!-- Navbar -->
-    <header class="bg-navy-950 text-white border-b border-slate-800 sticky top-0 z-30">
-      <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-gold-500/20 border border-gold-500/40 flex items-center justify-center text-gold-400">
-            <i class="fa-solid fa-sailboat"></i>
+      <div class="p-6 space-y-4">
+        <form id="loginForm" onsubmit="handleEmailLogin(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">البريد الإلكتروني</label>
+            <input type="email" id="loginEmail" required placeholder="name@shepherddahabiya.com" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500/50" />
           </div>
           <div>
-            <h1 class="text-lg font-extrabold text-gold-400 leading-tight">Shepherd Dahabiya</h1>
-            <p class="text-[11px] text-slate-400">8 كباين • 2 سويت • كابينة مرشد</p>
+            <label class="block text-xs font-bold text-slate-700 mb-1">كلمة المرور</label>
+            <input type="password" id="loginPassword" required placeholder="••••••••" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500/50" />
+          </div>
+          <div id="loginError" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold leading-relaxed"></div>
+          <button type="submit" id="btnEmailLogin" class="w-full py-3 rounded-xl bg-[#0f172a] hover:bg-[#1e3a5f] text-amber-400 font-extrabold text-sm shadow-md transition cursor-pointer">
+            تسجيل الدخول السحابي (Firebase)
+          </button>
+        </form>
+
+        <div class="relative flex items-center justify-center">
+          <div class="border-t border-slate-200 w-full"></div>
+          <span class="bg-white px-3 text-[11px] font-bold text-slate-400 shrink-0">أو تجربة فورية بدون إنترنت</span>
+          <div class="border-t border-slate-200 w-full"></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="enterLocalDemo('admin')" class="py-2.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 font-extrabold text-xs transition cursor-pointer flex flex-col items-center gap-0.5">
+            <span class="text-base">👑</span>
+            <span>دخول تجريبي كمدير</span>
+            <span class="text-[10px] font-semibold text-amber-700">كامل الصلاحيات</span>
+          </button>
+          <button type="button" onclick="enterLocalDemo('staff')" class="py-2.5 px-3 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-300 text-teal-950 font-extrabold text-xs transition cursor-pointer flex flex-col items-center gap-0.5">
+            <span class="text-base">👤</span>
+            <span>دخول تجريبي كموظف</span>
+            <span class="text-[10px] font-semibold text-teal-700">إضافة وتعديل فقط</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. MAIN APPLICATION SHELL ==================== -->
+  <div id="appShell" class="hidden min-h-screen flex flex-col">
+
+    <!-- HEADER -->
+    <header class="bg-gradient-to-l from-[#0f172a] via-[#152845] to-[#1e3a5f] text-white shadow-lg sticky top-0 z-30 border-b border-amber-500/30">
+      <div class="max-w-[1640px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-md shrink-0">
+            <svg class="w-6 h-6 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l1.5 2.5a2 2 0 001.72 1h11.56a2 2 0 001.72-1L21 17M4 13l8-4 8 4M4 13v4m16-4v4M12 9V4m0 0h4l-1 2.5L16 9h-4" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-base sm:text-lg font-black tracking-tight text-white">Shepherd Dahabiya</h1>
+              <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full border"></span>
+            </div>
+            <div class="flex items-center gap-2 text-[11px] text-slate-300 mt-0.5">
+              <span id="headerUserLabel" class="font-bold text-amber-300"></span>
+              <span>•</span>
+              <span id="headerRoleBadge" class="px-1.5 py-0.2 rounded bg-white/10 font-bold"></span>
+            </div>
           </div>
         </div>
 
-        <div class="flex items-center gap-2 flex-wrap">
-          <button onclick="openBookingModal()"
-            class="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-600 text-navy-950 font-bold text-sm flex items-center gap-2 transition">
-            <i class="fa-solid fa-plus"></i>
-            <span>حجز جديد</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openBookingModal()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition shadow-md cursor-pointer">
+            <span>+ إضافة رحلة / حجز</span>
           </button>
-          <button onclick="exportBackup()" title="تصدير نسخة احتياطية"
-            class="px-3 py-2 rounded-xl bg-navy-800 hover:bg-slate-700 text-slate-200 text-sm border border-slate-700">
-            <i class="fa-solid fa-download"></i>
+          <button onclick="openAuditModal()" class="bg-white/10 hover:bg-white/20 text-white border border-white/15 font-bold text-xs px-3 py-2 rounded-xl transition cursor-pointer" title="سجل النشاط">
+            🕒 <span class="hidden sm:inline">سجل النشاط</span>
           </button>
-          <label title="استيراد نسخة احتياطية"
-            class="px-3 py-2 rounded-xl bg-navy-800 hover:bg-slate-700 text-slate-200 text-sm border border-slate-700 cursor-pointer">
-            <i class="fa-solid fa-upload"></i>
-            <input type="file" id="import-file" accept=".json" class="hidden" onchange="importBackup(event)" />
-          </label>
-          <button onclick="logout()"
-            class="px-3 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 text-sm border border-rose-500/30">
-            <i class="fa-solid fa-right-from-bracket"></i>
+          <button id="btnSettings" onclick="openSettingsModal()" class="bg-white/10 hover:bg-white/20 text-white border border-white/15 font-bold text-xs px-3 py-2 rounded-xl transition cursor-pointer" title="إعدادات المراكب والمديرين">
+            ⚙️ <span class="hidden md:inline">الإعدادات</span>
+          </button>
+          <button onclick="exportToCSV()" class="bg-white/10 hover:bg-white/20 text-white border border-white/15 font-bold text-xs px-3 py-2 rounded-xl transition cursor-pointer" title="تصدير Excel">
+            📥 <span class="hidden lg:inline">Excel</span>
+          </button>
+          <button onclick="handleLogout()" class="bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-400/30 font-bold text-xs px-3 py-2 rounded-xl transition cursor-pointer">
+            خروج
           </button>
         </div>
       </div>
     </header>
 
-    <!-- Main Content -->
-    <main class="max-w-7xl w-full mx-auto px-4 py-6 space-y-6 flex-1">
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 max-w-[1640px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
 
-      <!-- KPI Cards -->
-      <section class="grid grid-cols-2 lg:grid-cols-5 gap-4">
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-          <p class="text-xs text-slate-500">إجمالي الحجوزات</p>
-          <p id="kpi-count" class="text-2xl font-extrabold text-navy-900 mt-1">0</p>
+      <!-- KPI STRIP -->
+      <section aria-label="إحصائيات الشهر" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+          <p class="text-[11px] font-bold text-slate-500">إجمالي الرحلات / الحجوزات</p>
+          <p id="kpiTripsCount" class="text-2xl font-black text-slate-900 mt-0.5">0</p>
+          <p id="kpiBookingsSub" class="text-[11px] text-slate-400 mt-0.5">0 حجز نشط</p>
         </div>
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-          <p class="text-xs text-slate-500">إجمالي الإيرادات ($)</p>
-          <p id="kpi-gross" class="text-2xl font-extrabold text-emerald-600 mt-1">$0</p>
+
+        <div class="bg-white rounded-2xl p-3.5 border border-amber-200/80 shadow-sm">
+          <p class="text-[11px] font-bold text-amber-700">نسبة إشغال الكباين</p>
+          <p id="kpiOccupancy" class="text-2xl font-black text-amber-600 mt-0.5">0%</p>
+          <p id="kpiOccSub" class="text-[11px] text-slate-400 mt-0.5">0 / 0 كابينة-ليلة</p>
         </div>
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-          <p class="text-xs text-slate-500">إجمالي العمولات ($)</p>
-          <p id="kpi-comm" class="text-2xl font-extrabold text-amber-600 mt-1">$0</p>
+
+        <div class="bg-white rounded-2xl p-3.5 border border-emerald-200/80 shadow-sm">
+          <p class="text-[11px] font-bold text-emerald-700">إجمالي الإيرادات (بعد العمولة)</p>
+          <div id="kpiRevenue" class="mt-1 space-y-0.5 text-sm font-black text-emerald-700">0</div>
         </div>
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-          <p class="text-xs text-slate-500">صافي الإيرادات ($)</p>
-          <p id="kpi-net" class="text-2xl font-extrabold text-navy-900 mt-1">$0</p>
+
+        <div class="bg-white rounded-2xl p-3.5 border border-rose-200/80 shadow-sm">
+          <p class="text-[11px] font-bold text-rose-700">المتبقي للتحصيل</p>
+          <div id="kpiRemaining" class="mt-1 space-y-0.5 text-sm font-black text-rose-600">0</div>
         </div>
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm col-span-2 lg:col-span-1">
-          <p class="text-xs text-slate-500">المتبقي للتحصيل ($)</p>
-          <p id="kpi-remaining" class="text-2xl font-extrabold text-rose-600 mt-1">$0</p>
+
+        <div class="col-span-2 sm:col-span-1 bg-white rounded-2xl p-3.5 border border-indigo-200/80 shadow-sm">
+          <p class="text-[11px] font-bold text-indigo-700">حركة اليوم</p>
+          <div class="flex items-center gap-2 mt-1.5">
+            <span class="px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-extrabold">إبحار: <span id="kpiTodayIn">0</span></span>
+            <span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-extrabold">عودة: <span id="kpiTodayOut">0</span></span>
+          </div>
+          <p id="kpiTodayDate" class="text-[10px] text-slate-400 mt-1"></p>
         </div>
       </section>
 
-      <!-- Timeline -->
-      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2">
-            <button onclick="switchVessel('Shepherd I')" id="tab-s1"
-              class="px-4 py-2 rounded-xl text-sm font-bold transition bg-navy-900 text-gold-400">Shepherd I</button>
-            <button onclick="switchVessel('Shepherd II')" id="tab-s2"
-              class="px-4 py-2 rounded-xl text-sm font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200">Shepherd II</button>
+      <!-- CALENDAR & TIMELINE CARD -->
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <!-- Toolbar -->
+        <div class="p-3.5 sm:p-4 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center bg-slate-200/80 p-1 rounded-xl gap-1">
+            <button id="tab_boat1" onclick="setBoatTab('boat1')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold transition cursor-pointer bg-[#0f172a] text-amber-400 shadow-sm">Shepherd I</button>
+            <button id="tab_boat2" onclick="setBoatTab('boat2')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold transition cursor-pointer text-slate-600 hover:text-slate-900">Shepherd II</button>
+            <button id="tab_all" onclick="setBoatTab('all')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold transition cursor-pointer text-slate-600 hover:text-slate-900">نظرة شاملة للمركبين</button>
           </div>
-          <div class="flex items-center gap-2">
-            <button onclick="changeMonth(-1)" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200"><i class="fa-solid fa-chevron-right"></i></button>
-            <span id="current-month-label" class="font-bold text-navy-900 min-w-[130px] text-center"></span>
-            <button onclick="changeMonth(1)" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200"><i class="fa-solid fa-chevron-left"></i></button>
+
+          <div class="flex items-center gap-1.5">
+            <button onclick="changeMonth(-1)" class="p-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 cursor-pointer" title="الشهر السابق">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+            <div class="min-w-[130px] text-center">
+              <h2 id="currentMonthLabel" class="text-base font-black text-slate-900">ديسمبر 2026</h2>
+            </div>
+            <button onclick="changeMonth(1)" class="p-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 cursor-pointer" title="الشهر التالي">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <button onclick="goToToday()" class="mr-1 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer">اليوم</button>
+          </div>
+
+          <div class="flex items-center bg-slate-200/80 p-1 rounded-xl gap-1">
+            <button id="btnModeTimeline" onclick="setViewMode('timeline')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer bg-white text-slate-900 shadow-sm">الجدول الزمني</button>
+            <button id="btnModeMonth" onclick="setViewMode('month')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer text-slate-600 hover:text-slate-900">الكالندر الشهري</button>
           </div>
         </div>
 
-        <div class="overflow-x-auto border border-slate-200 rounded-xl">
-          <table class="w-full text-xs border-collapse">
-            <thead id="timeline-head" class="bg-slate-50 text-slate-600"></thead>
-            <tbody id="timeline-body" class="divide-y divide-slate-200"></tbody>
-          </table>
+        <!-- Legend -->
+        <div class="px-4 py-2 bg-white border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-3 sm:gap-4">
+            <span class="font-extrabold text-slate-500">الدليل:</span>
+            <span class="flex items-center gap-1.5 font-semibold"><span class="w-3 h-3 rounded-sm bg-gradient-to-l from-[#0f172a] to-amber-500"></span> 👑 شارتر كامل</span>
+            <span class="flex items-center gap-1.5 font-semibold"><span class="w-3 h-3 rounded-sm bg-teal-600"></span> 👥 إنديفيدوال (مؤكد)</span>
+            <span class="flex items-center gap-1.5 font-semibold"><span class="w-3 h-3 rounded-sm bg-orange-400"></span> مبدئي</span>
+            <span class="flex items-center gap-1.5 font-semibold"><span class="w-3 h-3 rounded-sm bg-slate-500"></span> مكتمل</span>
+            <span class="flex items-center gap-1.5 font-semibold"><span class="w-3 h-3 rounded-sm border border-dashed border-emerald-500 bg-emerald-50"></span> + متاح على الرحلة</span>
+          </div>
+          <span class="text-slate-400 hidden xl:inline">8 كباين + 2 سويت + كابينة مرشد • D = دبل | S = سنجل</span>
+        </div>
+
+        <!-- VIEW 1: TIMELINE -->
+        <div id="timelineWrapper" class="overflow-x-auto">
+          <div id="timelineContainer" class="min-w-max"></div>
+        </div>
+
+        <!-- VIEW 2: MONTHLY CALENDAR -->
+        <div id="monthWrapper" class="hidden p-3 sm:p-4">
+          <div class="grid grid-cols-7 gap-1.5 sm:gap-2 mb-2 text-center text-xs sm:text-sm font-extrabold text-slate-600">
+            <div class="py-2 bg-slate-100 rounded-xl">السبت</div>
+            <div class="py-2 bg-slate-100 rounded-xl">الأحد</div>
+            <div class="py-2 bg-slate-100 rounded-xl">الإثنين</div>
+            <div class="py-2 bg-slate-100 rounded-xl">الثلاثاء</div>
+            <div class="py-2 bg-slate-100 rounded-xl">الأربعاء</div>
+            <div class="py-2 bg-slate-100 rounded-xl">الخميس</div>
+            <div class="py-2 bg-amber-50 text-amber-800 rounded-xl">الجمعة</div>
+          </div>
+          <div id="monthGrid" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
         </div>
       </section>
 
-      <!-- Bookings Table -->
-      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <h2 class="text-base font-extrabold text-navy-900">سجل الحجوزات التفصيلي</h2>
-          <div class="flex flex-wrap items-center gap-2">
-            <input id="filter-search" type="text" placeholder="بحث باسم العميل أو الوسيط..." oninput="renderAll()"
-              class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs focus:outline-none focus:border-gold-500" />
-            <select id="filter-vessel" onchange="renderAll()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs">
-              <option value="all">كل المراكب</option>
-              <option value="Shepherd I">Shepherd I</option>
-              <option value="Shepherd II">Shepherd II</option>
+      <!-- SEARCH & BOOKINGS TABLE -->
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-black text-slate-900">سجل الحجوزات التفصيلي</h3>
+            <p class="text-xs text-slate-500">بحث سريع بالعميل أو الهاتف أو الوسيط مع نسخ مباشر للواتساب</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+            <input type="text" id="searchInput" oninput="renderBookingsTable()" placeholder="ابحث باسم العميل، الوسيط، الهاتف..." class="flex-1 sm:w-56 px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500/50" />
+            <select id="filterBoat" onchange="renderBookingsTable()" class="px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl">
+              <option value="">كل المراكب</option>
             </select>
-            <select id="filter-route" onchange="renderAll()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs">
-              <option value="all">كل المسارات</option>
-              <option value="الأقصر → أسوان">الأقصر → أسوان</option>
-              <option value="أسوان → الأقصر">أسوان → الأقصر</option>
-              <option value="ذهاب وعودة">ذهاب وعودة</option>
-              <option value="مسار خاص">مسار خاص</option>
+            <select id="filterType" onchange="renderBookingsTable()" class="px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl">
+              <option value="">كل الأنواع</option>
+              <option value="charter">شارتر كامل</option>
+              <option value="individual">إنديفيدوال</option>
             </select>
-            <select id="filter-status" onchange="renderAll()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs">
-              <option value="all">كل الحالات</option>
-              <option value="مؤكد">مؤكد</option>
-              <option value="مبدئي">مبدئي</option>
-              <option value="ملغي">ملغي</option>
+            <select id="filterStatus" onchange="renderBookingsTable()" class="px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl">
+              <option value="">كل الحالات</option>
+              <option value="confirmed">مؤكد</option>
+              <option value="tentative">مبدئي</option>
+              <option value="completed">مكتمل</option>
+              <option value="cancelled">ملغي</option>
             </select>
           </div>
         </div>
-
         <div class="overflow-x-auto">
-          <table class="w-full text-xs text-right border-collapse">
-            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
-              <tr>
-                <th class="p-3">المركب</th>
-                <th class="p-3">العميل / الشركة</th>
-                <th class="p-3">التواريخ (الليالي)</th>
-                <th class="p-3">المسار</th>
-                <th class="p-3">الكباين والسويتات</th>
-                <th class="p-3">الإجمالي</th>
-                <th class="p-3">العمولة</th>
-                <th class="p-3">المدفوع / المتبقي</th>
-                <th class="p-3">الحالة</th>
-                <th class="p-3 text-center">إجراءات</th>
+          <table class="w-full text-right border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-600 text-xs font-extrabold border-b border-slate-200">
+                <th class="py-3 px-4">العميل / الوسيط</th>
+                <th class="py-3 px-4">المركب والكباين (دبل/سنجل)</th>
+                <th class="py-3 px-4">فترة الرحلة</th>
+                <th class="py-3 px-4">الحساب والعمولة</th>
+                <th class="py-3 px-4">الحالة</th>
+                <th class="py-3 px-4 text-center">إجراءات</th>
               </tr>
             </thead>
-            <tbody id="bookings-table-body" class="divide-y divide-slate-100"></tbody>
+            <tbody id="bookingsTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
           </table>
         </div>
       </section>
+
     </main>
+
+    <footer class="mt-auto py-3.5 text-center text-xs text-slate-400 border-t border-slate-200 bg-white">
+      Shepherd Dahabiya — نظام إدارة رحلات وحجوزات المراكب (Firebase Cloud Real-time Sync)
+    </footer>
   </div>
 
-  <!-- ================= BOOKING MODAL ================= -->
-  <div id="booking-modal" class="fixed inset-0 bg-black/60 z-40 hidden items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl w-full max-w-4xl shadow-2xl overflow-hidden my-8">
-      <div class="bg-navy-950 text-white px-6 py-4 flex items-center justify-between">
-        <h3 id="modal-title" class="font-extrabold text-gold-400">إضافة رحلة / حجز جديد</h3>
-        <button onclick="closeBookingModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+  <!-- ==================== MODAL 1: ADD / EDIT BOOKING ==================== -->
+  <div id="bookingModal" class="fixed inset-0 z-50 hidden bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[94vh] flex flex-col modal-animate overflow-hidden border border-slate-200">
+      <div class="bg-[#0f172a] text-white px-5 py-4 flex items-center justify-between shrink-0">
+        <div>
+          <h3 id="bModalTitle" class="text-lg font-extrabold">إضافة رحلة / حجز جديد</h3>
+          <p id="bModalAudit" class="text-[11px] text-amber-300/90 mt-0.5 hidden"></p>
+        </div>
+        <button onclick="closeBookingModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white cursor-pointer">✕</button>
       </div>
 
-      <form id="booking-form" class="p-6 space-y-5 max-h-[82vh] overflow-y-auto">
-        <input type="hidden" id="booking-id" />
+      <form id="bookingForm" onsubmit="saveBookingForm(event)" class="p-5 overflow-y-auto space-y-4">
+        <input type="hidden" id="fBookingId" />
+        <input type="hidden" id="fBookingType" value="individual" />
 
-        <!-- Row 1: Vessel, Dates, Nights Badge, Route -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">المركب</label>
-            <select id="b-vessel" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
-              <option value="Shepherd I">Shepherd I</option>
-              <option value="Shepherd II">Shepherd II</option>
-            </select>
+        <!-- Join Existing Trip Banner -->
+        <div id="joinTripBanner" class="hidden p-3.5 rounded-xl bg-teal-50 border border-teal-300 text-teal-900 text-xs sm:text-sm font-bold flex items-center gap-2">
+          <span>🔗</span>
+          <span id="joinTripBannerText"></span>
+        </div>
+
+        <!-- Boat & Dates -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">المركب *</label>
+              <select id="fBoatId" onchange="onBookingInputChanged()" class="w-full px-3 py-2 text-sm font-bold bg-white border border-slate-300 rounded-xl"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">تاريخ الإبحار *</label>
+              <input type="date" id="fStartDate" required onchange="onBookingInputChanged()" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">تاريخ العودة *</label>
+              <input type="date" id="fEndDate" required onchange="onBookingInputChanged()" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl" />
+            </div>
+            <div class="bg-[#0f172a] text-amber-400 rounded-xl px-3 py-2 text-center">
+              <span class="block text-[10px] text-slate-300">عدد الليالي</span>
+              <span id="fNightsLabel" class="text-sm font-extrabold">4 ليالي</span>
+            </div>
           </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">تاريخ المغادرة</label>
-            <input id="b-start" type="date" required onchange="recalcPrice()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">
-              تاريخ العودة <span id="nights-badge" class="text-emerald-700 font-extrabold mr-1">(0 ليالي)</span>
-            </label>
-            <input id="b-end" type="date" required onchange="recalcPrice()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">المسار (Route)</label>
-            <select id="b-route" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
-              <option value="الأقصر → أسوان">الأقصر → أسوان</option>
-              <option value="أسوان → الأقصر">أسوان → الأقصر</option>
-              <option value="ذهاب وعودة">ذهاب وعودة</option>
-              <option value="مسار خاص">مسار خاص</option>
-            </select>
+
+          <div id="quickDurationBar" class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-bold text-slate-500 ml-1">مدة سريعة:</span>
+            <button type="button" onclick="applyQuickDuration(3)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-amber-50 border border-slate-200 text-xs font-bold text-slate-700 cursor-pointer">3 ليالي</button>
+            <button type="button" onclick="applyQuickDuration(4)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-amber-50 border border-slate-200 text-xs font-bold text-slate-700 cursor-pointer">4 ليالي</button>
+            <button type="button" onclick="applyQuickDuration(5)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-amber-50 border border-slate-200 text-xs font-bold text-slate-700 cursor-pointer">5 ليالي</button>
+            <button type="button" onclick="applyQuickDuration(7)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-amber-50 border border-slate-200 text-xs font-bold text-slate-700 cursor-pointer">7 ليالي</button>
           </div>
         </div>
 
-        <!-- Row 2: 8 Cabins + 2 Suites + Guide -->
-        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+        <!-- CONFLICT ALERT + 1-CLICK SMART SNAP -->
+        <div id="conflictBox" class="hidden p-4 rounded-xl bg-rose-50 border border-rose-300 text-rose-900 text-xs sm:text-sm space-y-2.5">
+          <div class="flex items-start gap-2">
+            <span class="text-lg leading-none">⛔</span>
+            <div id="conflictBoxText" class="font-bold leading-relaxed"></div>
+          </div>
+          <div id="smartSnapContainer" class="hidden">
+            <button type="button" id="smartSnapBtn" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-sm transition cursor-pointer flex items-center gap-1.5">
+              <span>⚡</span>
+              <span id="smartSnapBtnText"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Type Toggle & Route -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">نوع الحجز *</label>
+            <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200">
+              <button type="button" id="btnTypeIndiv" onclick="setFormType('individual')" class="py-2 rounded-lg text-xs font-extrabold transition cursor-pointer bg-teal-600 text-white shadow-sm">🛏️ إنديفيدوال (كباين/سويت)</button>
+              <button type="button" id="btnTypeCharter" onclick="setFormType('charter')" class="py-2 rounded-lg text-xs font-extrabold transition cursor-pointer text-slate-600">👑 شارتر كامل</button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">مسار الرحلة (Route)</label>
+            <input type="text" id="fRoute" list="routeSuggestions" placeholder="الأقصر ← أسوان" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl" />
+            <datalist id="routeSuggestions">
+              <option value="الأقصر ← أسوان"></option>
+              <option value="أسوان ← الأقصر"></option>
+              <option value="إسنا ← أسوان"></option>
+              <option value="ذهاب وعودة (الأقصر ↔ أسوان)"></option>
+            </datalist>
+          </div>
+        </div>
+
+        <!-- 8 Cabins + 2 Suites + Guide Picker with Single / Double -->
+        <div id="cabinPickerBox" class="p-4 rounded-2xl bg-teal-50/40 border border-teal-200 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <label class="text-xs font-extrabold text-slate-800">اختر الكباين والسويتات وحدد الإشغال (دبل فردين / سنجل فرد)</label>
-              <p id="cabins-summary-badge" class="text-[11px] text-slate-500 mt-0.5">مختار: 0</p>
-            </div>
-            <div class="flex gap-2">
-              <button type="button" onclick="selectAllUnits(true, 'double')" class="text-[11px] px-2.5 py-1 rounded-lg bg-navy-900 text-gold-400 font-bold">تحديد الكل دبل</button>
-              <button type="button" onclick="selectAllUnits(true, 'single')" class="text-[11px] px-2.5 py-1 rounded-lg bg-sky-700 text-white font-bold">تحديد الكل سنجل</button>
-              <button type="button" onclick="selectAllUnits(false)" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700 font-bold">إلغاء الكل</button>
-            </div>
+            <label class="text-xs sm:text-sm font-extrabold text-slate-800">اختر الكباين/السويتات وحدد الإشغال (دبل فردين / سنجل فرد):</label>
+            <span id="cabinSelectionBadge" class="text-xs font-bold text-teal-800 bg-teal-100 px-2.5 py-1 rounded-lg">لم يتم اختيار كباين</span>
           </div>
-          <div id="cabins-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5"></div>
+          <div id="cabinPickerGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
         </div>
 
-        <!-- Row 3: Client Details -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
-          <div class="md:col-span-2">
-            <label class="block text-xs font-bold text-slate-600 mb-1">اسم العميل / الشركة</label>
-            <input id="b-client" type="text" required placeholder="مثال: شركة سياحة / اسم العميل" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        <!-- Per-Person Per-Night Pricing Box (for Individual) -->
+        <div id="perNightPricingBox" class="p-4 rounded-2xl bg-amber-50/60 border border-amber-200 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-amber-950">💵 التسعير بالفرد في الليلة (يضرب تلقائياً × عدد الليالي × عدد الأفراد)</span>
+            <span id="autoCalcHint" class="text-[11px] font-bold text-amber-800"></span>
           </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">رقم الهاتف / واتساب</label>
-            <input id="b-phone" type="text" placeholder="+20..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">إجمالي الضيوف</label>
-            <input id="b-guests" type="number" min="1" value="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold" />
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-sky-800 mb-1">سعر الفرد - كابينة سنجل / ليلة</label>
+              <input type="number" id="fCabSingleRate" min="0" step="any" value="0" oninput="recalcFromRates()" class="w-full px-2.5 py-2 text-sm font-bold bg-white border border-sky-300 rounded-xl" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-emerald-800 mb-1">سعر الفرد - كابينة دبل / ليلة</label>
+              <input type="number" id="fCabDoubleRate" min="0" step="any" value="0" oninput="recalcFromRates()" class="w-full px-2.5 py-2 text-sm font-bold bg-white border border-emerald-300 rounded-xl" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-purple-800 mb-1">سعر الفرد - سويت سنجل / ليلة</label>
+              <input type="number" id="fSuiteSingleRate" min="0" step="any" value="0" oninput="recalcFromRates()" class="w-full px-2.5 py-2 text-sm font-bold bg-white border border-purple-300 rounded-xl" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-amber-800 mb-1">سعر الفرد - سويت دبل / ليلة</label>
+              <input type="number" id="fSuiteDoubleRate" min="0" step="any" value="0" oninput="recalcFromRates()" class="w-full px-2.5 py-2 text-sm font-bold bg-white border border-amber-400 rounded-xl" />
+            </div>
           </div>
         </div>
 
-        <!-- Row 4: Per Person Per Night Pricing -->
-        <div class="bg-amber-50/60 p-4 rounded-xl border border-amber-200 space-y-3">
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <!-- Client Info -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">اسم العميل / الشركة *</label>
+            <input type="text" id="fGuestName" required placeholder="مثال: أحمد منصور" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">رقم الهاتف / واتساب</label>
+            <input type="tel" id="fPhone" placeholder="01012345678" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">نظام التسعير</label>
-              <select id="b-pricing-type" onchange="updatePricingUI(); recalcPrice();" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white font-bold">
-                <option value="person_night">بالفرد في الليلة (Per Person / Night)</option>
-                <option value="unit_night">بالكابينة في الليلة (Per Cabin / Night)</option>
-                <option value="charter">تشارتر كامل للرحلة (Full Charter)</option>
+              <label class="block text-xs font-bold text-slate-700 mb-1">عدد الضيوف</label>
+              <input type="number" id="fPax" min="1" max="100" value="2" class="w-full px-3 py-2 text-sm font-bold border border-slate-300 rounded-xl" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">الحالة</label>
+              <select id="fStatus" onchange="onBookingInputChanged()" class="w-full px-2 py-2 text-xs font-bold bg-white border border-slate-300 rounded-xl">
+                <option value="confirmed">مؤكد</option>
+                <option value="tentative">مبدئي</option>
+                <option value="completed">مكتمل</option>
+                <option value="cancelled">ملغي</option>
               </select>
             </div>
-            <div id="wrap-charter-price" class="hidden md:col-span-2">
-              <label class="block text-xs font-bold text-navy-900 mb-1">سعر التشارتر الإجمالي للرحلة ($)</label>
-              <input id="b-charter-price" type="number" min="0" value="0" oninput="recalcPrice()"
-                class="w-full px-3 py-2 rounded-xl border border-navy-800 text-sm bg-white font-bold" />
+          </div>
+        </div>
+
+        <!-- Financials + Commission -->
+        <div class="p-4 rounded-2xl bg-emerald-50/50 border border-emerald-200 space-y-3">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">العملة</label>
+              <select id="fCurrency" onchange="recalcFormMoney()" class="w-full px-3 py-2 text-sm font-extrabold bg-white border border-slate-300 rounded-xl">
+                <option value="USD">دولار (USD)</option>
+                <option value="EUR">يورو (EUR)</option>
+                <option value="EGP">جنيه مصري (EGP)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">السعر الإجمالي</label>
+              <input type="number" id="fTotalPrice" min="0" step="any" value="0" oninput="recalcFormMoney()" class="w-full px-3 py-2 text-sm font-extrabold text-emerald-700 bg-white border border-slate-300 rounded-xl" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">المدفوع</label>
+              <input type="number" id="fPaidAmount" min="0" step="any" value="0" oninput="recalcFormMoney()" class="w-full px-3 py-2 text-sm font-bold bg-white border border-slate-300 rounded-xl" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">المتبقي للتحصيل</label>
+              <input type="text" id="fRemainingDisplay" readonly class="w-full px-3 py-2 text-sm font-extrabold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl" />
             </div>
           </div>
 
-          <!-- 4 Separate Per-Night Rate Inputs -->
-          <div id="wrap-unit-prices" class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2 border-t border-emerald-200/70 items-end">
             <div>
-              <label id="lbl-cab-s" class="block text-xs font-bold text-sky-800 mb-1">سعر الفرد - كابينة سنجل / ليلة ($)</label>
-              <input id="b-cab-single" type="number" min="0" value="0" oninput="recalcPrice()"
-                class="w-full px-3 py-2 rounded-xl border border-sky-300 text-sm bg-white font-bold" />
+              <label class="block text-xs font-bold text-slate-700 mb-1">الوسيط / الـ DMC (اختياري)</label>
+              <input type="text" id="fAgentName" placeholder="اسم الشركة الوسيطة" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl" />
             </div>
             <div>
-              <label id="lbl-cab-d" class="block text-xs font-bold text-emerald-800 mb-1">سعر الفرد - كابينة دبل / ليلة ($)</label>
-              <input id="b-cab-double" type="number" min="0" value="0" oninput="recalcPrice()"
-                class="w-full px-3 py-2 rounded-xl border border-emerald-300 text-sm bg-white font-bold" />
-            </div>
-            <div>
-              <label id="lbl-sui-s" class="block text-xs font-bold text-purple-800 mb-1">سعر الفرد - سويت سنجل / ليلة ($)</label>
-              <input id="b-suite-single" type="number" min="0" value="0" oninput="recalcPrice()"
-                class="w-full px-3 py-2 rounded-xl border border-purple-300 text-sm bg-white font-bold" />
-            </div>
-            <div>
-              <label id="lbl-sui-d" class="block text-xs font-bold text-amber-800 mb-1">سعر الفرد - سويت دبل / ليلة ($)</label>
-              <input id="b-suite-double" type="number" min="0" value="0" oninput="recalcPrice()"
-                class="w-full px-3 py-2 rounded-xl border border-amber-400 text-sm bg-white font-bold" />
-            </div>
-          </div>
-
-          <!-- Totals & Paid -->
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-amber-200/70">
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">السعر الإجمالي النهائي ($)</label>
-              <input id="b-total" type="number" min="0" value="0" oninput="recalcFinancials()"
-                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-extrabold text-emerald-700 bg-white" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">المدفوع ($)</label>
-              <input id="b-paid" type="number" min="0" value="0" oninput="recalcFinancials()"
-                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
-            </div>
-            <div class="flex flex-col justify-center bg-white px-3 py-2 rounded-xl border border-slate-200">
-              <span class="text-[11px] text-slate-500">صافي بعد العمولة / المتبقي</span>
-              <span id="b-summary-calc" class="text-xs font-extrabold text-navy-900">صافي: $0 | متبقي: $0</span>
-            </div>
-          </div>
-
-          <!-- Commission -->
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-amber-200/70">
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">اسم الوسيط / الـ DMC</label>
-              <input id="b-agent" type="text" placeholder="اختياري" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">نوع العمولة</label>
-              <select id="b-comm-type" onchange="recalcFinancials()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+              <label class="block text-xs font-bold text-slate-700 mb-1">نوع العمولة</label>
+              <select id="fCommType" onchange="recalcFormMoney()" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl">
                 <option value="percent">نسبة مئوية (%)</option>
-                <option value="fixed">مبلغ ثابت ($)</option>
+                <option value="fixed">مبلغ ثابت</option>
               </select>
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">قيمة العمولة</label>
-              <input id="b-comm-value" type="number" min="0" value="0" oninput="recalcFinancials()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+              <label class="block text-xs font-bold text-slate-700 mb-1">قيمة العمولة</label>
+              <input type="number" id="fCommValue" min="0" step="any" value="0" oninput="recalcFormMoney()" class="w-full px-3 py-2 text-sm font-bold bg-white border border-slate-300 rounded-xl" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">الصافي بعد العمولة</label>
+              <input type="text" id="fNetDisplay" readonly class="w-full px-3 py-2 text-sm font-extrabold text-slate-900 bg-white border border-slate-300 rounded-xl" />
             </div>
           </div>
         </div>
 
-        <!-- Row 5: Status & Notes -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">حالة الحجز</label>
-            <select id="b-status" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
-              <option value="مؤكد">مؤكد</option>
-              <option value="مبدئي">مبدئي</option>
-              <option value="ملغي">ملغي</option>
-            </select>
-          </div>
-          <div class="md:col-span-2">
-            <label class="block text-xs font-bold text-slate-600 mb-1">ملاحظات إضافية</label>
-            <input id="b-notes" type="text" placeholder="أي تفاصيل إضافية..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-          </div>
+        <!-- Notes -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">ملاحظات إضافية</label>
+          <textarea id="fNotes" rows="2" placeholder="طلبات خاصة، تفاصيل التحويل..." class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl"></textarea>
         </div>
 
-        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-200">
-          <button type="button" onclick="closeBookingModal()" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">إلغاء</button>
-          <button type="submit" class="px-6 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-navy-950 font-extrabold text-sm">حفظ الحجز</button>
+        <!-- Actions -->
+        <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnDeleteBooking" onclick="deleteCurrentBooking()" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs sm:text-sm cursor-pointer">حذف الحجز</button>
+            <button type="button" id="btnCopyBookingWA" onclick="copyCurrentBookingWA()" class="hidden px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm cursor-pointer">💬 نسخ للواتساب</button>
+          </div>
+          <div class="flex items-center gap-2 mr-auto">
+            <button type="button" onclick="closeBookingModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer">إلغاء</button>
+            <button type="submit" id="btnSaveBooking" class="px-6 py-2.5 rounded-xl bg-[#0f172a] hover:bg-[#1e3a5f] text-amber-400 font-extrabold text-sm shadow-md transition cursor-pointer">حفظ الحجز</button>
+          </div>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- ================= JAVASCRIPT ================= -->
-  <script>
+  <!-- ==================== MODAL 2: TRIP MANIFEST & RESCHEDULE ==================== -->
+  <div id="tripModal" class="fixed inset-0 z-50 hidden bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[92vh] flex flex-col modal-animate overflow-hidden border border-slate-200">
+      <div class="bg-[#0f172a] text-white px-5 py-4 flex items-center justify-between shrink-0">
+        <div>
+          <h3 id="tmTitle" class="text-lg font-extrabold">بيان وتفاصيل الرحلة</h3>
+          <p id="tmSub" class="text-xs text-slate-300 mt-0.5"></p>
+        </div>
+        <button onclick="closeTripModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <div id="tmStatsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+
+        <!-- Admin Reschedule -->
+        <div id="rescheduleBox" class="hidden p-4 rounded-2xl bg-amber-50 border border-amber-300 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-extrabold text-amber-950">📅 تعديل مواعيد الرحلة بالكامل (تحديث كل الكباين معاً)</h4>
+            <button onclick="toggleRescheduleBox(false)" class="text-xs font-bold text-slate-500 cursor-pointer">إغلاق</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">تاريخ الإبحار الجديد</label>
+              <input type="date" id="rsStartDate" onchange="validateReschedule()" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">تاريخ العودة الجديد</label>
+              <input type="date" id="rsEndDate" onchange="validateReschedule()" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl" />
+            </div>
+            <button id="rsSaveBtn" onclick="applyTripReschedule()" class="py-2.5 px-4 rounded-xl bg-[#0f172a] hover:bg-[#1e3a5f] text-amber-400 font-extrabold text-xs sm:text-sm cursor-pointer">حفظ المواعيد الجديدة</button>
+          </div>
+          <div id="rsError" class="hidden text-xs font-bold text-rose-700 bg-rose-100 p-2.5 rounded-xl"></div>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-extrabold text-slate-800">الحجوزات المسجلة على هذه الرحلة</h4>
+            <button id="tmAddCabinBtn" onclick="addCabinToCurrentTrip()" class="hidden px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs cursor-pointer">+ إضافة حجز كابينة</button>
+          </div>
+          <div id="tmBookingsList" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="copyTripManifestWA()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm cursor-pointer">💬 نسخ بيان الرحلة للواتساب</button>
+          <button id="btnTripReschedule" onclick="toggleRescheduleBox(true)" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-xs sm:text-sm cursor-pointer">📅 تعديل مواعيد الرحلة</button>
+        </div>
+        <button id="btnDeleteTrip" onclick="confirmDeleteCurrentTrip()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs sm:text-sm cursor-pointer">حذف الرحلة بالكامل</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: SETTINGS, ADMINS & BACKUP (ADMIN) ==================== -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col modal-animate overflow-hidden">
+      <div class="bg-[#0f172a] text-white px-5 py-4 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-lg font-extrabold">إعدادات المراكب، المديرين والنسخ الاحتياطي</h3>
+          <p class="text-xs text-slate-400">خاص بالمدير (Admin)</p>
+        </div>
+        <button onclick="closeSettingsModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-5">
+        <div class="p-4 rounded-2xl border border-indigo-200 bg-indigo-50/50 space-y-3">
+          <h4 class="text-sm font-extrabold text-indigo-950">👥 إدارة إيميلات المديرين (Admins)</h4>
+          <form onsubmit="addAdminEmail(event)" class="flex flex-wrap gap-2">
+            <input type="email" id="newAdminEmail" required placeholder="manager@shepherddahabiya.com" class="flex-1 min-w-[200px] px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs cursor-pointer">+ إضافة مدير</button>
+          </form>
+          <div id="adminEmailsList" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h4 class="text-sm font-extrabold text-slate-900">💾 النسخ الاحتياطي والاستعادة (JSON)</h4>
+            <p class="text-xs text-slate-500">احفظ نسخة كاملة من حجوزاتك وإعداداتك أو استعدها في أي وقت</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="downloadBackupJSON()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 font-bold text-xs cursor-pointer">تحميل نسخة JSON</button>
+            <label class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-bold text-xs cursor-pointer">
+              استعادة JSON
+              <input type="file" accept=".json" onchange="restoreBackupJSON(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div id="settingsBoatsBody" class="space-y-4"></div>
+      </div>
+
+      <div class="p-4 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-2 shrink-0">
+        <button onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm cursor-pointer">إغلاق</button>
+        <button onclick="saveSettings()" class="px-6 py-2 rounded-xl bg-[#0f172a] hover:bg-[#1e3a5f] text-amber-400 font-extrabold text-sm cursor-pointer">حفظ الإعدادات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: AUDIT TRAIL ==================== -->
+  <div id="auditModal" class="fixed inset-0 z-50 hidden bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col modal-animate overflow-hidden">
+      <div class="bg-[#0f172a] text-white px-5 py-4 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold">🕒 سجل نشاط الفريق (Audit Trail)</h3>
+          <p class="text-xs text-slate-400">آخر التعديلات ومن قام بها ومتى</p>
+        </div>
+        <button onclick="closeAuditModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white cursor-pointer">✕</button>
+      </div>
+      <div id="auditListBody" class="p-4 overflow-y-auto space-y-2.5 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: CONFIRMATION ==================== -->
+  <div id="confirmModal" class="fixed inset-0 z-[70] hidden bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 text-center modal-animate">
+      <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3 text-xl">⚠️</div>
+      <h4 id="confirmTitle" class="text-base font-extrabold text-slate-900 mb-1">تأكيد الإجراء</h4>
+      <p id="confirmMessage" class="text-sm text-slate-500 mb-5"></p>
+      <div class="flex items-center gap-2.5">
+        <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer">تراجع</button>
+        <button id="confirmOkBtn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm cursor-pointer">نعم، متأكد</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST ==================== -->
+  <div id="toast" class="fixed bottom-5 left-5 z-[80] hidden items-center gap-2.5 bg-[#0f172a] text-white px-4 py-3 rounded-xl shadow-xl border border-amber-500/30 text-sm font-bold">
+    <span id="toastDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+    <span id="toastMsg"></span>
+  </div>
+
+  <!-- ==================== FIREBASE v11 MODULAR SDK & APP LOGIC ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      deleteDoc,
+      addDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ==================== 1. EMBEDDED FIREBASE CONFIG ====================
     const firebaseConfig = {
       apiKey: "AIzaSyAI6aOl-bTvRjEPj8boSb2xCNnWkbGBMx0",
       authDomain: "shepherd-dahabya-27d1c.firebaseapp.com",
@@ -404,485 +691,1296 @@
       measurementId: "G-6QSG3E90GX"
     };
 
-    firebase.initializeApp(firebaseConfig);
-    const auth = firebase.auth();
-    const db = firebase.firestore();
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
 
-    const UNITS = [
-      { id: 'c1', label: 'كابينة 1', type: 'cabin' },
-      { id: 'c2', label: 'كابينة 2', type: 'cabin' },
-      { id: 'c3', label: 'كابينة 3', type: 'cabin' },
-      { id: 'c4', label: 'كابينة 4', type: 'cabin' },
-      { id: 'c5', label: 'كابينة 5', type: 'cabin' },
-      { id: 'c6', label: 'كابينة 6', type: 'cabin' },
-      { id: 'c7', label: 'كابينة 7', type: 'cabin' },
-      { id: 'c8', label: 'كابينة 8', type: 'cabin' },
-      { id: 's1', label: 'سويت 1 (Suite)', type: 'suite' },
-      { id: 's2', label: 'سويت 2 (Suite)', type: 'suite' },
-      { id: 'guide', label: 'كابينة المرشد', type: 'guide' }
-    ];
+    // ==================== 2. CONSTANTS & DEFAULTS (8 Cabins + 2 Suites + Guide) ====================
+    const ARABIC_MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+    const ARABIC_DAYS_SHORT = ['أحد','إثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
+    const CURRENCY_SYM = { USD: '$', EUR: '€', EGP: 'ج.م' };
 
-    let bookings = [];
-    let selectedVessel = 'Shepherd I';
-    let currentMonth = new Date();
-    let unsubscribeBookings = null;
-    let unitOccMap = {};
+    const STATUS_MAP = {
+      confirmed: { label: 'مؤكد',  barBg: 'bg-teal-600',   badge: 'bg-teal-50 text-teal-700 border-teal-200' },
+      tentative: { label: 'مبدئي', barBg: 'bg-orange-400', badge: 'bg-orange-50 text-orange-700 border-orange-200' },
+      completed: { label: 'مكتمل', barBg: 'bg-slate-500',  badge: 'bg-slate-100 text-slate-700 border-slate-300' },
+      cancelled: { label: 'ملغي',  barBg: 'bg-rose-500',   badge: 'bg-rose-50 text-rose-700 border-rose-200' }
+    };
 
-    function showToast(msg, type = 'success') {
-      const container = document.getElementById('toast-container');
-      const el = document.createElement('div');
-      const colors = type === 'error' ? 'bg-rose-600 text-white' : 'bg-navy-900 text-gold-400 border border-gold-500/40';
-      el.className = `px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold ${colors}`;
-      el.textContent = msg;
-      container.appendChild(el);
-      setTimeout(() => el.remove(), 3500);
+    function makeDefaultCabins() {
+      return [
+        { id: 1, name: 'كابينة 1', type: 'كابينة' },
+        { id: 2, name: 'كابينة 2', type: 'كابينة' },
+        { id: 3, name: 'كابينة 3', type: 'كابينة' },
+        { id: 4, name: 'كابينة 4', type: 'كابينة' },
+        { id: 5, name: 'كابينة 5', type: 'كابينة' },
+        { id: 6, name: 'كابينة 6', type: 'كابينة' },
+        { id: 7, name: 'كابينة 7', type: 'كابينة' },
+        { id: 8, name: 'كابينة 8', type: 'كابينة' },
+        { id: 9, name: 'سويت 1', type: 'سويت' },
+        { id: 10, name: 'سويت 2', type: 'سويت' },
+        { id: 11, name: 'كابينة المرشد', type: 'مرشد' }
+      ];
     }
 
-    function getNightsCount(startStr, endStr) {
-      if (!startStr || !endStr) return 1;
-      const diff = (new Date(endStr) - new Date(startStr)) / (1000 * 60 * 60 * 24);
-      return diff > 0 ? Math.round(diff) : 1;
+    function normalizeBoatCabins(boat) {
+      if (!boat.cabins || boat.cabins.length < 11) {
+        const base = makeDefaultCabins();
+        if (Array.isArray(boat.cabins)) {
+          boat.cabins.forEach((c, idx) => {
+            if (base[idx]) { base[idx].name = c.name || base[idx].name; }
+          });
+        }
+        boat.cabins = base;
+      }
+      return boat;
     }
 
-    // Auth
-    document.getElementById('login-form').addEventListener('submit', async (e) => {
+    function getDefaultBoats() {
+      return [
+        { id: 'boat1', name: 'Shepherd I', cabins: makeDefaultCabins() },
+        { id: 'boat2', name: 'Shepherd II', cabins: makeDefaultCabins() }
+      ];
+    }
+
+    function getDemoBookings() {
+      return [
+        { id: 'bk1', boatId: 'boat1', type: 'individual', startDate: '2026-12-10', endDate: '2026-12-14', route: 'الأقصر ← أسوان', cabinIds: [1, 9], cabinOccupancy: { 1: 'double', 9: 'single' }, cabSingleRate: 250, cabDoubleRate: 200, suiteSingleRate: 350, suiteDoubleRate: 280, guestName: 'أحمد منصور', phone: '01012345678', pax: 3, currency: 'USD', totalPrice: 3000, paidAmount: 2000, agentName: '', commType: 'percent', commValue: 0, status: 'confirmed', notes: 'كابينة 1 دبل + سويت 1 سنجل', createdBy: 'المدير العام', createdAt: '2026-12-01 10:00' },
+        { id: 'bk2', boatId: 'boat1', type: 'charter', startDate: '2026-12-14', endDate: '2026-12-18', route: 'أسوان ← الأقصر', cabinIds: [1,2,3,4,5,6,7,8,9,10], guestName: 'وكالة النيل للسياحة', phone: '01099887766', pax: 18, currency: 'USD', totalPrice: 16500, paidAmount: 10000, agentName: 'Nile DMC', commType: 'percent', commValue: 10, status: 'confirmed', notes: 'شارتر كامل للمجموعة', createdBy: 'المدير العام', createdAt: '2026-12-01 16:00' }
+      ];
+    }
+
+    // ==================== 3. APPLICATION STATE ====================
+    let isCloudMode = false;
+    let currentUser = null;
+    let currentRole = 'staff';
+    let currentUserLabel = '';
+    let unsubscribers = [];
+
+    let state = {
+      boats: getDefaultBoats(),
+      admins: [],
+      bookings: [],
+      auditLog: []
+    };
+
+    let activeBoatTab = 'boat1';
+    let viewMode = 'timeline';
+    let currentYear = 2026;
+    let currentMonth = 11; // December 2026
+    let selectedCabins = [];
+    let cabinOccupancyMap = {}; // { 1: 'double', 2: 'single' }
+    let activeTripKey = null;
+    let expandedBoats = { boat1: false, boat2: false };
+    let confirmCallback = null;
+
+    // ==================== 4. HELPERS ====================
+    const pad = n => String(n).padStart(2, '0');
+    const toISO = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`;
+    const parseISO = str => { const [y, m, d] = str.split('-').map(Number); return new Date(y, m - 1, d); };
+    const getTodayISO = () => { const d = new Date(); return toISO(d.getFullYear(), d.getMonth(), d.getDate()); };
+    const getNowTs = () => { const d = new Date(); return `${toISO(d.getFullYear(), d.getMonth(), d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+    const addDays = (iso, n) => { const d = parseISO(iso); d.setDate(d.getDate() + n); return toISO(d.getFullYear(), d.getMonth(), d.getDate()); };
+    const diffNights = (s, e) => (!s || !e) ? 0 : Math.round((parseISO(e) - parseISO(s)) / 86400000);
+    const fmtArDate = (iso, yr = false) => {
+      if (!iso) return '';
+      const d = parseISO(iso);
+      return yr ? `${d.getDate()} ${ARABIC_MONTHS[d.getMonth()]} ${d.getFullYear()}` : `${d.getDate()} ${ARABIC_MONTHS[d.getMonth()]}`;
+    };
+    const fmtMoney = (v, cur) => {
+      const n = Number(v || 0).toLocaleString('en-US');
+      const s = CURRENCY_SYM[cur] || cur;
+      return cur === 'EGP' ? `${n} ${s}` : `${s}${n}`;
+    };
+    const getBoat = id => state.boats.find(b => b.id === id) || state.boats[0];
+    const isAdmin = () => currentRole === 'admin';
+    const activeBookings = () => state.bookings.filter(b => b.status !== 'cancelled');
+    const calcCommission = b => {
+      const tot = Number(b.totalPrice || 0);
+      const val = Number(b.commValue || 0);
+      return b.commType === 'percent' ? Math.round((tot * val) / 100) : val;
+    };
+
+    function deriveTrips(boatFilter = null) {
+      const map = new Map();
+      activeBookings().forEach(b => {
+        if (boatFilter && b.boatId !== boatFilter) return;
+        const key = `${b.boatId}|${b.startDate}|${b.endDate}`;
+        if (!map.has(key)) {
+          map.set(key, { key, boatId: b.boatId, startDate: b.startDate, endDate: b.endDate, type: b.type, route: b.route || '', bookings: [] });
+        }
+        const t = map.get(key);
+        t.bookings.push(b);
+        if (b.type === 'charter') t.type = 'charter';
+        if (!t.route && b.route) t.route = b.route;
+      });
+      return Array.from(map.values()).sort((a, b) => a.startDate.localeCompare(b.startDate));
+    }
+
+    function getTripBookedCabinsMap(boatId, startDate, endDate, excludeBookingId = null) {
+      const map = {};
+      activeBookings()
+        .filter(b => b.boatId === boatId && b.startDate === startDate && b.endDate === endDate && b.id !== excludeBookingId)
+        .forEach(b => (b.cabinIds || []).forEach(cid => { map[cid] = b; }));
+      return map;
+    }
+
+    function countGuestCabinsUsed(boatId, startDate, endDate) {
+      const map = getTripBookedCabinsMap(boatId, startDate, endDate);
+      return Object.keys(map).filter(cid => Number(cid) <= 10).length;
+    }
+
+    function formatCabinSummary(b) {
+      if (b.type === 'charter') return '👑 شارتر كامل (8 كباين + 2 سويت)';
+      const boat = getBoat(b.boatId);
+      const occ = b.cabinOccupancy || {};
+      return (b.cabinIds || []).map(cid => {
+        const c = boat.cabins.find(x => x.id === cid);
+        const name = c ? c.name : `كابينة ${cid}`;
+        if (cid === 11 || (c && c.type === 'مرشد')) return `${name}`;
+        return `${name} (${occ[cid] === 'single' ? 'سنجل' : 'دبل'})`;
+      }).join('، ');
+    }
+
+    // ==================== 5. AUTHENTICATION & SYNC ====================
+    window.handleEmailLogin = async function(e) {
       e.preventDefault();
-      const email = document.getElementById('login-email').value.trim();
-      const password = document.getElementById('login-password').value;
-      const errBox = document.getElementById('login-error');
-      const btn = document.getElementById('login-btn');
-      errBox.classList.add('hidden');
+      const email = document.getElementById('loginEmail').value.trim();
+      const pass = document.getElementById('loginPassword').value;
+      const errEl = document.getElementById('loginError');
+      const btn = document.getElementById('btnEmailLogin');
+      errEl.classList.add('hidden');
       btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>جاري الدخول...</span>';
+      btn.textContent = 'جاري تسجيل الدخول...';
+
       try {
-        await auth.signInWithEmailAndPassword(email, password);
-        showToast('أهلاً بك يا أندرو باشا');
+        await signInWithEmailAndPassword(auth, email, pass);
       } catch (err) {
-        errBox.textContent = 'خطأ في الدخول: ' + err.message;
-        errBox.classList.remove('hidden');
+        errEl.textContent = 'تعذر تسجيل الدخول. تأكد من صحة البريد الإلكتروني وكلمة المرور.';
+        errEl.classList.remove('hidden');
       } finally {
         btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-cloud"></i> <span>تسجيل الدخول السحابي (Firebase)</span>';
+        btn.textContent = 'تسجيل الدخول السحابي (Firebase)';
       }
-    });
+    };
 
-    function logout() {
-      if (unsubscribeBookings) unsubscribeBookings();
-      auth.signOut();
-    }
+    window.enterLocalDemo = function(role) {
+      stopListeners();
+      isCloudMode = false;
+      currentUser = { email: role === 'admin' ? 'admin@demo.local' : 'staff@demo.local' };
+      currentRole = role;
+      currentUserLabel = role === 'admin' ? 'أندرو باشا (تجريبي)' : 'موظف الحجوزات (تجريبي)';
+      state.boats = getDefaultBoats();
+      state.admins = ['admin@demo.local'];
+      state.bookings = getDemoBookings();
+      state.auditLog = [{ id: 'l1', action: 'بدء الوضع التجريبي المحلي', user: currentUserLabel, role, timestamp: getNowTs(), createdAtMs: Date.now() }];
+      showAppUI();
+    };
 
-    auth.onAuthStateChanged((user) => {
+    window.handleLogout = async function() {
+      stopListeners();
+      if (isCloudMode) { try { await signOut(auth); } catch (e) {} }
+      isCloudMode = false;
+      currentUser = null;
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+    };
+
+    onAuthStateChanged(auth, user => {
       if (user) {
-        document.getElementById('login-screen').classList.add('hidden');
-        document.getElementById('app-screen').classList.remove('hidden');
-        startListeningBookings();
-      } else {
-        document.getElementById('app-screen').classList.add('hidden');
-        document.getElementById('login-screen').classList.remove('hidden');
+        isCloudMode = true;
+        currentUser = user;
+        currentUserLabel = user.email || 'مستخدم سحابي';
+        showAppUI();
+        startCloudListeners();
+      } else if (isCloudMode) {
+        stopListeners();
+        isCloudMode = false;
+        currentUser = null;
+        document.getElementById('appShell').classList.add('hidden');
+        document.getElementById('loginScreen').classList.remove('hidden');
       }
     });
 
-    function startListeningBookings() {
-      if (unsubscribeBookings) unsubscribeBookings();
-      unsubscribeBookings = db.collection('bookings').onSnapshot(
-        (snapshot) => {
-          bookings = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    function showAppUI() {
+      const badge = document.getElementById('syncStatusBadge');
+      if (isCloudMode) {
+        badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full border bg-emerald-500/20 text-emerald-300 border-emerald-400/30';
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span>متصل سحابياً (Cloud Sync)</span>';
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full border bg-amber-500/20 text-amber-300 border-amber-400/30';
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>وضع تجريبي محلي (Demo)</span>';
+      }
+      updateRoleUI();
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      renderAll();
+    }
+
+    function updateRoleUI() {
+      document.getElementById('headerUserLabel').textContent = currentUserLabel;
+      document.getElementById('headerRoleBadge').textContent = isAdmin() ? '👑 مدير (Admin)' : '👤 موظف (Staff)';
+      document.getElementById('btnSettings').classList.toggle('hidden', !isAdmin());
+    }
+
+    function stopListeners() {
+      unsubscribers.forEach(fn => { try { fn(); } catch (e) {} });
+      unsubscribers = [];
+    }
+
+    function startCloudListeners() {
+      stopListeners();
+
+      unsubscribers.push(onSnapshot(doc(db, 'settings', 'admins'), async snap => {
+        const emailLower = (currentUser.email || '').toLowerCase();
+        if (!snap.exists() || !Array.isArray(snap.data().emails) || snap.data().emails.length === 0) {
+          state.admins = emailLower ? [emailLower] : [];
+          currentRole = 'admin';
+          try { await setDoc(doc(db, 'settings', 'admins'), { emails: state.admins }); } catch (e) {}
+        } else {
+          state.admins = snap.data().emails;
+          currentRole = state.admins.map(x => x.toLowerCase()).includes(emailLower) ? 'admin' : 'staff';
+        }
+        updateRoleUI();
+        renderAll();
+      }, err => handleFirestoreError(err)));
+
+      unsubscribers.push(onSnapshot(doc(db, 'settings', 'boats'), snap => {
+        if (snap.exists() && Array.isArray(snap.data().list) && snap.data().list.length === 2) {
+          state.boats = snap.data().list.map(normalizeBoatCabins);
           renderAll();
-        },
-        (err) => showToast('خطأ في قراءة البيانات: ' + err.message, 'error')
-      );
+        }
+      }, err => handleFirestoreError(err)));
+
+      unsubscribers.push(onSnapshot(collection(db, 'bookings'), snap => {
+        state.bookings = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderAll();
+        if (activeTripKey && !document.getElementById('tripModal').classList.contains('hidden')) {
+          const exists = deriveTrips().some(t => t.key === activeTripKey);
+          if (exists) openTripModal(activeTripKey);
+          else closeTripModal();
+        }
+      }, err => handleFirestoreError(err)));
+
+      unsubscribers.push(onSnapshot(collection(db, 'auditLog'), snap => {
+        state.auditLog = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0)).slice(0, 60);
+        if (!document.getElementById('auditModal').classList.contains('hidden')) renderAuditList();
+      }, err => handleFirestoreError(err)));
     }
 
-    function renderAll() { renderKPIs(); renderTimeline(); renderTable(); }
-
-    function calcCommission(b) {
-      const total = Number(b.totalPrice || 0);
-      const val = Number(b.commValue || 0);
-      return b.commType === 'percent' ? Math.round((total * val) / 100) : val;
+    function handleFirestoreError(err) {
+      console.error('Firestore Error:', err);
+      showToast('تعذر الاتصال بـ Firestore — تأكد من الصلاحيات والإنترنت', 'error');
     }
 
+    async function addAuditEntry(action) {
+      const entry = { action, user: currentUserLabel, role: currentRole, timestamp: getNowTs(), createdAtMs: Date.now() };
+      if (isCloudMode) { try { await addDoc(collection(db, 'auditLog'), entry); } catch (e) {} }
+      else state.auditLog.unshift({ id: 'l' + Date.now(), ...entry });
+    }
+
+    // ==================== 6. RENDER MASTER ====================
+    function renderAll() {
+      document.getElementById('tab_boat1').textContent = state.boats[0].name;
+      document.getElementById('tab_boat2').textContent = state.boats[1].name;
+      document.getElementById('currentMonthLabel').textContent = `${ARABIC_MONTHS[currentMonth]} ${currentYear}`;
+
+      const fBoat = document.getElementById('fBoatId');
+      const prevF = fBoat.value;
+      fBoat.innerHTML = state.boats.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+      if (prevF && state.boats.some(b => b.id === prevF)) fBoat.value = prevF;
+
+      const filterBoat = document.getElementById('filterBoat');
+      const prevFB = filterBoat.value;
+      filterBoat.innerHTML = '<option value="">كل المراكب</option>' + state.boats.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+      filterBoat.value = prevFB;
+
+      renderKPIs();
+      if (viewMode === 'timeline') renderTimeline();
+      else renderMonthCalendar();
+      renderBookingsTable();
+    }
+
+    window.setBoatTab = function(tab) {
+      activeBoatTab = tab;
+      ['boat1', 'boat2', 'all'].forEach(t => {
+        document.getElementById(`tab_${t}`).className = t === tab
+          ? 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold transition cursor-pointer bg-[#0f172a] text-amber-400 shadow-sm'
+          : 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold transition cursor-pointer text-slate-600 hover:text-slate-900';
+      });
+      renderAll();
+    };
+
+    window.setViewMode = function(mode) {
+      viewMode = mode;
+      document.getElementById('btnModeTimeline').className = mode === 'timeline'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer bg-white text-slate-900 shadow-sm'
+        : 'px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer text-slate-600 hover:text-slate-900';
+      document.getElementById('btnModeMonth').className = mode === 'month'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer bg-white text-slate-900 shadow-sm'
+        : 'px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer text-slate-600 hover:text-slate-900';
+      document.getElementById('timelineWrapper').classList.toggle('hidden', mode !== 'timeline');
+      document.getElementById('monthWrapper').classList.toggle('hidden', mode !== 'month');
+      renderAll();
+    };
+
+    window.changeMonth = function(d) {
+      currentMonth += d;
+      if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+      else if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+      renderAll();
+    };
+
+    window.goToToday = function() {
+      const now = new Date();
+      currentYear = now.getFullYear();
+      currentMonth = now.getMonth();
+      renderAll();
+    };
+
+    // ==================== 7. KPI DASHBOARD ====================
     function renderKPIs() {
-      const active = bookings.filter(b => b.status !== 'ملغي');
-      const gross = active.reduce((s, b) => s + Number(b.totalPrice || 0), 0);
-      const comm = active.reduce((s, b) => s + calcCommission(b), 0);
-      const paid = active.reduce((s, b) => s + Number(b.paidAmount || 0), 0);
-      document.getElementById('kpi-count').textContent = active.length;
-      document.getElementById('kpi-gross').textContent = '$' + gross.toLocaleString();
-      document.getElementById('kpi-comm').textContent = '$' + comm.toLocaleString();
-      document.getElementById('kpi-net').textContent = '$' + (gross - comm).toLocaleString();
-      document.getElementById('kpi-remaining').textContent = '$' + Math.max(0, gross - paid).toLocaleString();
+      const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+      const monthStart = toISO(currentYear, currentMonth, 1);
+      const nextMonthStart = addDays(toISO(currentYear, currentMonth, daysInMonth), 1);
+      const boatFilter = activeBoatTab === 'all' ? null : activeBoatTab;
+
+      const trips = deriveTrips(boatFilter).filter(t => t.startDate < nextMonthStart && t.endDate > monthStart);
+      let bookingsCount = 0, occCabinNights = 0;
+      const netRevByCur = {}, remByCur = {};
+
+      trips.forEach(t => {
+        bookingsCount += t.bookings.length;
+        const effS = t.startDate < monthStart ? monthStart : t.startDate;
+        const effE = t.endDate > nextMonthStart ? nextMonthStart : t.endDate;
+        const nights = Math.max(0, diffNights(effS, effE));
+        const cabinsUsed = t.type === 'charter' ? 10 : countGuestCabinsUsed(t.boatId, t.startDate, t.endDate);
+        occCabinNights += nights * cabinsUsed;
+
+        t.bookings.forEach(b => {
+          const cur = b.currency || 'USD';
+          const tot = Number(b.totalPrice || 0);
+          const net = Math.max(0, tot - calcCommission(b));
+          const rem = Math.max(0, tot - Number(b.paidAmount || 0));
+          netRevByCur[cur] = (netRevByCur[cur] || 0) + net;
+          if (rem > 0) remByCur[cur] = (remByCur[cur] || 0) + rem;
+        });
+      });
+
+      const boatsCount = boatFilter ? 1 : state.boats.length;
+      const totalAvail = boatsCount * 10 * daysInMonth;
+      const occPct = totalAvail > 0 ? Math.min(100, Math.round((occCabinNights / totalAvail) * 100)) : 0;
+
+      const todayISO = getTodayISO();
+      const todayIn = deriveTrips(boatFilter).filter(t => t.startDate === todayISO).length;
+      const todayOut = deriveTrips(boatFilter).filter(t => t.endDate === todayISO).length;
+
+      document.getElementById('kpiTripsCount').textContent = trips.length;
+      document.getElementById('kpiBookingsSub').textContent = `${bookingsCount} حجز نشط`;
+      document.getElementById('kpiOccupancy').textContent = `${occPct}%`;
+      document.getElementById('kpiOccSub').textContent = `${occCabinNights} / ${totalAvail} كابينة-ليلة`;
+      document.getElementById('kpiRevenue').innerHTML = Object.entries(netRevByCur).filter(([,v])=>v>0).map(([c,v])=>`<div>${fmtMoney(v,c)}</div>`).join('') || '<span class="text-slate-400 text-xs">0</span>';
+      document.getElementById('kpiRemaining').innerHTML = Object.entries(remByCur).filter(([,v])=>v>0).map(([c,v])=>`<div>${fmtMoney(v,c)}</div>`).join('') || '<span class="text-emerald-600 text-xs">خالص ✓</span>';
+      document.getElementById('kpiTodayIn').textContent = todayIn;
+      document.getElementById('kpiTodayOut').textContent = todayOut;
+      document.getElementById('kpiTodayDate').textContent = fmtArDate(todayISO, true);
     }
 
-    function switchVessel(v) {
-      selectedVessel = v;
-      document.getElementById('tab-s1').className = v === 'Shepherd I'
-        ? 'px-4 py-2 rounded-xl text-sm font-bold transition bg-navy-900 text-gold-400'
-        : 'px-4 py-2 rounded-xl text-sm font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200';
-      document.getElementById('tab-s2').className = v === 'Shepherd II'
-        ? 'px-4 py-2 rounded-xl text-sm font-bold transition bg-navy-900 text-gold-400'
-        : 'px-4 py-2 rounded-xl text-sm font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200';
-      renderTimeline();
+    // ==================== 8. TIMELINE & MONTHLY CALENDAR ====================
+    function calcBarPos(startDate, endDate, monthStart, nextMonthStart, daysInMonth, colW) {
+      const startsBefore = startDate < monthStart;
+      const endsAfter = endDate > nextMonthStart;
+      const sDay = startsBefore ? 1 : parseISO(startDate).getDate();
+      const eOff = endsAfter ? daysInMonth : diffNights(monthStart, endDate);
+      const sPos = startsBefore ? 0 : (sDay - 1) + 0.12;
+      const ePos = endsAfter ? daysInMonth : eOff - 0.08;
+      return { right: sPos * colW, width: Math.max(0.65, ePos - sPos) * colW };
     }
 
-    function changeMonth(delta) {
-      currentMonth.setMonth(currentMonth.getMonth() + delta);
-      renderTimeline();
+    function buildTimelineHeader(title, sub, daysInMonth, colW, trackW, todayISO) {
+      let html = `<div class="flex border-b border-slate-200 bg-slate-100 sticky top-0 z-10">
+        <div class="w-44 sm:w-56 shrink-0 p-3 border-l border-slate-200 bg-slate-100 sticky-col-rtl">
+          <div class="font-extrabold text-xs sm:text-sm text-slate-900">${title}</div>
+          <div class="text-[10px] font-semibold text-slate-500">${sub}</div>
+        </div>
+        <div class="flex" style="width:${trackW}px;">`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = toISO(currentYear, currentMonth, d);
+        const dow = new Date(currentYear, currentMonth, d).getDay();
+        const isToday = iso === todayISO;
+        const isWknd = dow === 5 || dow === 6;
+        html += `<div style="width:${colW}px;" class="shrink-0 py-2 text-center border-l border-slate-200/80 ${isToday ? 'bg-amber-500 text-slate-950 font-black' : isWknd ? 'bg-amber-50/70 text-amber-900' : 'text-slate-600'}">
+          <div class="text-[10px] opacity-80">${ARABIC_DAYS_SHORT[dow]}</div>
+          <div class="text-xs font-extrabold mt-0.5">${d}</div>
+        </div>`;
+      }
+      return html + `</div></div>`;
     }
 
     function renderTimeline() {
-      const year = currentMonth.getFullYear();
-      const month = currentMonth.getMonth();
-      const daysInMonth = new Date(year, month + 1, 0).getDate();
-      const monthNames = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-      document.getElementById('current-month-label').textContent = `${monthNames[month]} ${year}`;
+      const container = document.getElementById('timelineContainer');
+      const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+      const colW = 46, trackW = daysInMonth * colW, todayISO = getTodayISO();
+      const monthStart = toISO(currentYear, currentMonth, 1);
+      const nextMonthStart = addDays(toISO(currentYear, currentMonth, daysInMonth), 1);
 
-      let headHtml = '<tr><th class="p-2.5 text-right sticky-col min-w-[125px] border-b border-slate-200">الكابينة / السويت</th>';
-      for (let d = 1; d <= daysInMonth; d++) headHtml += `<th class="p-1.5 text-center border-b border-r border-slate-200 min-w-[28px]">${d}</th>`;
-      headHtml += '</tr>';
-      document.getElementById('timeline-head').innerHTML = headHtml;
-
-      const vesselBookings = bookings.filter(b => (b.vessel || 'Shepherd I') === selectedVessel && b.status !== 'ملغي');
-      let bodyHtml = '';
-
-      UNITS.forEach(u => {
-        const rowBg = u.type === 'suite' ? 'bg-purple-50/40' : u.type === 'guide' ? 'bg-amber-50/40' : '';
-        const txtCol = u.type === 'suite' ? 'text-purple-800' : u.type === 'guide' ? 'text-amber-700' : 'text-navy-900';
-        bodyHtml += `<tr class="${rowBg}">`;
-        bodyHtml += `<td class="p-2 font-bold sticky-col border-l border-slate-200 ${txtCol}">${u.label}</td>`;
-
-        for (let d = 1; d <= daysInMonth; d++) {
-          const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-          const match = vesselBookings.find(b => Array.isArray(b.cabins) && b.cabins.includes(u.id) && b.startDate <= dateStr && b.endDate >= dateStr);
-          if (match) {
-            const occ = (match.cabinTypes && match.cabinTypes[u.id]) === 'single' ? 'سنجل' : 'دبل';
-            const bg = match.status === 'مؤكد'
-              ? (u.type === 'suite' ? 'bg-purple-600' : u.type === 'guide' ? 'bg-amber-500' : 'bg-emerald-500')
-              : 'bg-sky-400';
-            bodyHtml += `<td onclick="editBooking('${match.id}')" title="${match.clientName} (${u.type === 'guide' ? 'مرشد' : occ})" class="p-1 border-r border-slate-100 cursor-pointer"><div class="h-5 rounded ${bg} hover:opacity-80 flex items-center justify-center text-[9px] text-white font-bold">${u.type === 'guide' ? 'G' : (occ === 'سنجل' ? 'S' : 'D')}</div></td>`;
-          } else {
-            bodyHtml += `<td class="p-1 border-r border-slate-100"></td>`;
+      if (activeBoatTab === 'all') {
+        let html = buildTimelineHeader('نظرة شاملة للمركبين', 'مقارنة الرحلات والتوافر', daysInMonth, colW, trackW, todayISO);
+        state.boats.forEach(boat => {
+          const trips = deriveTrips(boat.id).filter(t => t.startDate < nextMonthStart && t.endDate > monthStart);
+          const isExp = expandedBoats[boat.id];
+          html += `<div class="flex border-b-2 border-slate-300 bg-slate-50/80">
+            <div onclick="toggleBoatExpand('${boat.id}')" class="w-44 sm:w-56 shrink-0 p-3 border-l border-slate-200 bg-white sticky-col-rtl cursor-pointer hover:bg-slate-50">
+              <div class="font-extrabold text-sm text-[#0f172a]">🚢 ${boat.name}</div>
+              <div class="text-[10px] font-bold text-amber-700 mt-0.5">${isExp ? 'إخفاء الكباين ▲' : 'عرض الكباين والسويتات ▼'}</div>
+            </div>
+            <div class="relative flex" style="width:${trackW}px;height:62px;">`;
+          for (let d = 1; d <= daysInMonth; d++) {
+            const iso = toISO(currentYear, currentMonth, d);
+            html += `<div onclick="openBookingModal({boatId:'${boat.id}',startDate:'${iso}'})" style="width:${colW}px;" class="shrink-0 h-full border-l border-slate-200/60 hover:bg-amber-50 cursor-pointer"></div>`;
           }
-        }
-        bodyHtml += '</tr>';
-      });
-      document.getElementById('timeline-body').innerHTML = bodyHtml;
-    }
+          trips.forEach(t => {
+            const pos = calcBarPos(t.startDate, t.endDate, monthStart, nextMonthStart, daysInMonth, colW);
+            const used = t.type === 'charter' ? 10 : countGuestCabinsUsed(t.boatId, t.startDate, t.endDate);
+            const isCh = t.type === 'charter';
+            html += `<div onclick="event.stopPropagation();openTripModal('${t.key}')" style="right:${pos.right}px;width:${pos.width}px;" class="absolute top-1.5 bottom-1.5 ${isCh ? 'bg-gradient-to-l from-[#0f172a] to-amber-600' : 'bg-teal-600'} text-white rounded-xl px-2.5 py-1 shadow cursor-pointer flex flex-col justify-center overflow-hidden z-10 hover:brightness-110">
+              <div class="font-extrabold text-xs truncate ${isCh ? 'text-amber-300' : ''}">${isCh ? '👑 شارتر كامل' : `👥 إنديفيدوال ${used}/10`}</div>
+              ${pos.width > 95 ? `<div class="text-[10px] opacity-90 truncate">${t.route || ''}</div>` : ''}
+            </div>`;
+          });
+          html += `</div></div>`;
 
-    function formatUnitBreakdown(b) {
-      const list = b.cabins || [];
-      const types = b.cabinTypes || {};
-      let cD = 0, cS = 0, sD = 0, sS = 0, g = false;
-      list.forEach(id => {
-        const u = UNITS.find(x => x.id === id);
-        if (!u) return;
-        if (u.type === 'guide') g = true;
-        else if (u.type === 'suite') { if (types[id] === 'single') sS++; else sD++; }
-        else { if (types[id] === 'single') cS++; else cD++; }
-      });
-      const parts = [];
-      if (cD) parts.push(`<span class="text-emerald-700 font-bold">${cD} كابينة دبل</span>`);
-      if (cS) parts.push(`<span class="text-sky-700 font-bold">${cS} كابينة سنجل</span>`);
-      if (sD) parts.push(`<span class="text-purple-700 font-bold">${sD} سويت دبل</span>`);
-      if (sS) parts.push(`<span class="text-fuchsia-700 font-bold">${sS} سويت سنجل</span>`);
-      if (g) parts.push(`<span class="text-amber-700 font-bold">+ مرشد</span>`);
-      return parts.length ? parts.join(' • ') : `${list.length} وحدة`;
-    }
-
-    function renderTable() {
-      const q = document.getElementById('filter-search').value.trim().toLowerCase();
-      const fv = document.getElementById('filter-vessel').value;
-      const fr = document.getElementById('filter-route').value;
-      const fs = document.getElementById('filter-status').value;
-
-      const filtered = bookings.filter(b => {
-        if (fv !== 'all' && b.vessel !== fv) return false;
-        if (fr !== 'all' && b.route !== fr) return false;
-        if (fs !== 'all' && b.status !== fs) return false;
-        if (q && !(b.clientName || '').toLowerCase().includes(q) && !(b.agentName || '').toLowerCase().includes(q)) return false;
-        return true;
-      }).sort((a, b) => (b.startDate || '').localeCompare(a.startDate || ''));
-
-      const tbody = document.getElementById('bookings-table-body');
-      if (!filtered.length) {
-        tbody.innerHTML = '<tr><td colspan="10" class="p-6 text-center text-slate-400">لا توجد حجوزات مطابقة</td></tr>';
+          if (isExp) {
+            boat.cabins.forEach(c => {
+              html += `<div class="flex border-b border-slate-100 bg-white">
+                <div class="w-44 sm:w-56 shrink-0 px-4 py-1.5 border-l border-slate-200 bg-slate-50/50 sticky-col-rtl text-xs font-bold text-slate-600 flex justify-between"><span>↳ ${c.name}</span><span class="text-[10px] text-slate-400">${c.type}</span></div>
+                <div class="relative flex" style="width:${trackW}px;height:34px;">`;
+              for (let d = 1; d <= daysInMonth; d++) html += `<div style="width:${colW}px;" class="shrink-0 h-full border-l border-slate-100"></div>`;
+              trips.forEach(t => {
+                const pos = calcBarPos(t.startDate, t.endDate, monthStart, nextMonthStart, daysInMonth, colW);
+                if (t.type === 'charter' && c.id <= 10) html += `<div onclick="openTripModal('${t.key}')" style="right:${pos.right}px;width:${pos.width}px;" class="absolute top-1 bottom-1 charter-locked-pattern border border-amber-300 rounded cursor-pointer"></div>`;
+                else {
+                  const bk = getTripBookedCabinsMap(t.boatId, t.startDate, t.endDate)[c.id];
+                  if (bk) html += `<div onclick="openBookingModal({bookingId:'${bk.id}'})" style="right:${pos.right}px;width:${pos.width}px;" class="absolute top-1 bottom-1 ${(STATUS_MAP[bk.status]||STATUS_MAP.confirmed).barBg} text-white text-[10px] px-1.5 rounded flex items-center truncate cursor-pointer">${bk.guestName}</div>`;
+                  else if (t.type !== 'charter') html += `<div onclick="openBookingModal({joinTripKey:'${t.key}',cabinId:${c.id}})" style="right:${pos.right}px;width:${pos.width}px;" class="absolute top-1 bottom-1 bg-emerald-50 border border-dashed border-emerald-400 rounded cursor-pointer"></div>`;
+                }
+              });
+              html += `</div></div>`;
+            });
+          }
+        });
+        container.innerHTML = html;
         return;
       }
 
-      tbody.innerHTML = filtered.map(b => {
-        const comm = calcCommission(b);
-        const total = Number(b.totalPrice || 0);
-        const paid = Number(b.paidAmount || 0);
-        const rem = Math.max(0, total - paid);
-        const nights = getNightsCount(b.startDate, b.endDate);
-        const statusBadge = b.status === 'مؤكد' ? 'bg-emerald-100 text-emerald-700' : b.status === 'ملغي' ? 'bg-rose-100 text-rose-700' : 'bg-sky-100 text-sky-700';
+      // Single Boat View
+      const boat = getBoat(activeBoatTab);
+      const trips = deriveTrips(boat.id).filter(t => t.startDate < nextMonthStart && t.endDate > monthStart);
+      let html = buildTimelineHeader(boat.name, '8 كباين + 2 سويت + مرشد', daysInMonth, colW, trackW, todayISO);
 
-        return `
-          <tr class="hover:bg-slate-50">
-            <td class="p-3 font-bold text-navy-900">${b.vessel || 'Shepherd I'}</td>
-            <td class="p-3"><div class="font-bold">${b.clientName || '-'}</div>${b.agentName ? `<div class="text-[10px] text-amber-700">وسيط: ${b.agentName}</div>` : ''}</td>
-            <td class="p-3 whitespace-nowrap">
-              <div>${b.startDate || ''} ← ${b.endDate || ''}</div>
-              <div class="text-[10px] text-slate-500 font-bold">${nights} ليالي</div>
-            </td>
-            <td class="p-3">${b.route || '-'}</td>
-            <td class="p-3">${formatUnitBreakdown(b)}</td>
-            <td class="p-3 font-bold">$${total.toLocaleString()}</td>
-            <td class="p-3 text-amber-700 font-bold">$${comm.toLocaleString()}</td>
-            <td class="p-3"><span class="text-emerald-600 font-bold">$${paid.toLocaleString()}</span> / <span class="text-rose-600 font-bold">$${rem.toLocaleString()}</span></td>
-            <td class="p-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${statusBadge}">${b.status || 'مؤكد'}</span></td>
-            <td class="p-3 text-center whitespace-nowrap">
-              <button onclick="editBooking('${b.id}')" class="text-sky-600 hover:text-sky-800 mx-1"><i class="fa-solid fa-pen-to-square"></i></button>
-              <button onclick="deleteBooking('${b.id}')" class="text-rose-600 hover:text-rose-800 mx-1"><i class="fa-solid fa-trash"></i></button>
-            </td>
-          </tr>`;
-      }).join('');
-    }
-
-    function buildUnitsGrid(selected = [], types = {}) {
-      unitOccMap = { ...types };
-      const grid = document.getElementById('cabins-grid');
-      grid.innerHTML = UNITS.map(u => {
-        const isChecked = selected.includes(u.id);
-        const occ = unitOccMap[u.id] || 'double';
-        const cardStyle = u.type === 'suite' ? 'bg-purple-50 border-purple-300' : u.type === 'guide' ? 'bg-amber-50 border-amber-300' : 'bg-white border-slate-200';
-        const textStyle = u.type === 'suite' ? 'text-purple-900' : u.type === 'guide' ? 'text-amber-800' : 'text-slate-800';
-
-        return `
-          <div class="p-2 rounded-xl border ${cardStyle} flex flex-col gap-1.5">
-            <label class="flex items-center gap-1.5 cursor-pointer text-xs font-bold ${textStyle}">
-              <input type="checkbox" name="unit" value="${u.id}" ${isChecked ? 'checked' : ''} onchange="onUnitToggle('${u.id}', this.checked)" class="accent-navy-900" />
-              <span>${u.label}</span>
-            </label>
-            ${u.type !== 'guide' ? `
-              <div id="occ-wrap-${u.id}" class="${isChecked ? 'flex' : 'hidden'} gap-1">
-                <button type="button" onclick="setUnitOcc('${u.id}', 'double')"
-                  class="flex-1 py-0.5 rounded text-[10px] font-bold transition ${occ === 'double' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600'}">دبل (2)</button>
-                <button type="button" onclick="setUnitOcc('${u.id}', 'single')"
-                  class="flex-1 py-0.5 rounded text-[10px] font-bold transition ${occ === 'single' ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-600'}">سنجل (1)</button>
-              </div>
-            ` : `<span class="text-[10px] text-amber-700">مرشد سياحي</span>`}
-          </div>`;
-      }).join('');
-      updateUnitSummary();
-    }
-
-    function onUnitToggle(id, checked) {
-      if (id !== 'guide') {
-        if (checked && !unitOccMap[id]) unitOccMap[id] = 'double';
-        const wrap = document.getElementById(`occ-wrap-${id}`);
-        if (wrap) { wrap.classList.toggle('hidden', !checked); wrap.classList.toggle('flex', checked); }
+      // Master Sailings Row
+      html += `<div class="flex border-b-2 border-slate-300 bg-slate-50/90">
+        <div class="w-44 sm:w-56 shrink-0 p-3 border-l border-slate-200 bg-gradient-to-l from-slate-100 to-amber-50/60 sticky-col-rtl">
+          <div class="font-extrabold text-xs sm:text-sm text-[#0f172a]">🚢 جدول الرحلات</div>
+          <div class="text-[10px] font-semibold text-slate-500">اضغط على الرحلة للبيان</div>
+        </div>
+        <div class="relative flex" style="width:${trackW}px;height:64px;">`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = toISO(currentYear, currentMonth, d);
+        html += `<div onclick="openBookingModal({boatId:'${boat.id}',startDate:'${iso}'})" style="width:${colW}px;" class="shrink-0 h-full border-l border-slate-200/70 hover:bg-amber-100/40 cursor-pointer"></div>`;
       }
-      updateUnitSummary();
-      recalcPrice();
+      trips.forEach(t => {
+        const pos = calcBarPos(t.startDate, t.endDate, monthStart, nextMonthStart, daysInMonth, colW);
+        const used = t.type === 'charter' ? 10 : countGuestCabinsUsed(t.boatId, t.startDate, t.endDate);
+        const isCh = t.type === 'charter';
+        html += `<div onclick="event.stopPropagation();openTripModal('${t.key}')" style="right:${pos.right}px;width:${pos.width}px;" class="absolute top-1.5 bottom-1.5 ${isCh ? 'bg-gradient-to-l from-[#0f172a] via-[#1e3a5f] to-amber-600 border-amber-400/70' : 'bg-gradient-to-l from-teal-700 to-emerald-600 border-teal-300/60'} text-white border rounded-xl px-2.5 py-1 shadow-md hover:brightness-110 transition cursor-pointer flex flex-col justify-center overflow-hidden z-10">
+          <div class="font-extrabold text-xs truncate ${isCh ? 'text-amber-300' : ''}">${isCh ? '👑 شارتر كامل' : `👥 إنديفيدوال ${used}/10`}</div>
+          ${pos.width > 100 ? `<div class="text-[10px] text-white/90 truncate mt-0.5">${t.route || 'رحلة بحرية'} • ${fmtArDate(t.startDate)} ← ${fmtArDate(t.endDate)}</div>` : ''}
+        </div>`;
+      });
+      html += `</div></div>`;
+
+      // 11 Units Rows (8 Cabins + 2 Suites + Guide)
+      boat.cabins.forEach(c => {
+        const badgeCls = c.type === 'سويت' ? 'bg-purple-100 text-purple-800' : c.type === 'مرشد' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600';
+        html += `<div class="flex border-b border-slate-200/80 hover:bg-slate-50/50 transition">
+          <div class="w-44 sm:w-56 shrink-0 px-3 py-2 border-l border-slate-200 bg-white sticky-col-rtl flex items-center justify-between gap-2">
+            <span class="font-bold text-xs sm:text-sm text-slate-800 truncate">${c.name}</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${badgeCls}">${c.type}</span>
+          </div>
+          <div class="relative flex" style="width:${trackW}px;height:48px;">`;
+        for (let d = 1; d <= daysInMonth; d++) {
+          const iso = toISO(currentYear, currentMonth, d);
+          const dow = new Date(currentYear, currentMonth, d).getDay();
+          html += `<div onclick="openBookingModal({boatId:'${boat.id}',cabinId:${c.id},startDate:'${iso}'})" style="width:${colW}px;" class="shrink-0 h-full border-l border-slate-100 hover:bg-slate-100/80 cursor-pointer ${iso === todayISO ? 'bg-amber-50/50' : (dow===5||dow===6) ? 'bg-slate-50/60' : ''}"></div>`;
+        }
+        trips.forEach(t => {
+          const pos = calcBarPos(t.startDate, t.endDate, monthStart, nextMonthStart, daysInMonth, colW);
+          if (t.type === 'charter' && c.id <= 10) {
+            html += `<div onclick="event.stopPropagation();openTripModal('${t.key}')" style="right:${pos.right}px;width:${pos.width}px;" class="absolute top-1 bottom-1 charter-locked-pattern border border-amber-400/50 rounded-lg flex items-center justify-center cursor-pointer z-10">
+              ${pos.width > 75 ? '<span class="text-[10px] font-extrabold text-amber-900 bg-white/80 px-2 py-0.5 rounded-md">🔒 محجوز شارتر</span>' : '<span class="text-[10px]">🔒</span>'}
+            </div>`;
+          } else {
+            const bk = getTripBookedCabinsMap(t.boatId, t.startDate, t.endDate)[c.id];
+            if (bk) {
+              const st = STATUS_MAP[bk.status] || STATUS_MAP.confirmed;
+              const occ = (bk.cabinOccupancy && bk.cabinOccupancy[c.id]) === 'single' ? 'S' : 'D';
+              html += `<div data-bk-id="${bk.id}" onmouseenter="highlightBooking('${bk.id}',true)" onmouseleave="highlightBooking('${bk.id}',false)" onclick="event.stopPropagation();openBookingModal({bookingId:'${bk.id}'})" style="right:${pos.right}px;width:${pos.width}px;" title="${bk.guestName} (${st.label})" class="absolute top-1.5 bottom-1.5 ${st.barBg} text-white rounded-lg px-2 py-0.5 shadow-sm transition cursor-pointer flex items-center justify-between gap-1 overflow-hidden z-10 border border-white/25">
+                <span class="font-bold text-[11px] truncate">${bk.guestName}</span>
+                ${c.id <= 10 ? `<span class="text-[9px] bg-black/25 px-1 rounded shrink-0 font-extrabold">${occ}</span>` : ''}
+              </div>`;
+            } else if (t.type !== 'charter') {
+              html += `<div onclick="event.stopPropagation();openBookingModal({joinTripKey:'${t.key}',cabinId:${c.id}})" style="right:${pos.right}px;width:${pos.width}px;" class="absolute top-1.5 bottom-1.5 bg-emerald-50/85 hover:bg-emerald-100 border border-dashed border-emerald-400 text-emerald-700 rounded-lg flex items-center justify-center cursor-pointer z-10 transition">
+                ${pos.width > 80 ? '<span class="text-[10px] font-extrabold">+ متاح على الرحلة</span>' : '<span class="text-xs font-extrabold">+</span>'}
+              </div>`;
+            }
+          }
+        });
+        html += `</div></div>`;
+      });
+      container.innerHTML = html;
     }
 
-    function setUnitOcc(id, occ) {
-      unitOccMap[id] = occ;
-      buildUnitsGrid(getSelectedUnits(), unitOccMap);
-      recalcPrice();
+    function renderMonthCalendar() {
+      const grid = document.getElementById('monthGrid');
+      const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+      const firstDayJS = new Date(currentYear, currentMonth, 1).getDay();
+      const startOffset = (firstDayJS + 1) % 7;
+      const todayISO = getTodayISO();
+      const boatFilter = activeBoatTab === 'all' ? null : activeBoatTab;
+      const trips = deriveTrips(boatFilter);
+
+      let html = '';
+      for (let i = 0; i < startOffset; i++) html += `<div class="min-h-[95px] bg-slate-50/70 rounded-xl border border-slate-100"></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = toISO(currentYear, currentMonth, d);
+        const isToday = iso === todayISO;
+        const dayTrips = trips.filter(t => t.startDate <= iso && t.endDate > iso);
+        html += `<div onclick="openBookingModal({boatId:'${boatFilter||'boat1'}',startDate:'${iso}'})" class="min-h-[95px] sm:min-h-[115px] p-1.5 rounded-xl border transition cursor-pointer flex flex-col ${isToday ? 'bg-amber-50/60 border-amber-400' : 'bg-white border-slate-200 hover:border-amber-300'}">
+          <div class="flex items-center justify-between mb-1">
+            <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-extrabold ${isToday ? 'bg-amber-500 text-slate-950' : 'text-slate-700'}">${d}</span>
+          </div>
+          <div class="space-y-1 flex-1 overflow-hidden">
+            ${dayTrips.map(t => {
+              const isCh = t.type === 'charter';
+              const used = isCh ? 10 : countGuestCabinsUsed(t.boatId, t.startDate, t.endDate);
+              return `<div onclick="event.stopPropagation();openTripModal('${t.key}')" class="${isCh ? 'bg-[#0f172a] text-amber-300' : 'bg-teal-600 text-white'} text-[10px] font-bold px-1.5 py-1 rounded-lg truncate cursor-pointer">
+                ${getBoat(t.boatId).name}: ${isCh ? '👑 شارتر' : `👥 ${used}/10`}
+              </div>`;
+            }).join('')}
+          </div>
+        </div>`;
+      }
+      grid.innerHTML = html;
     }
 
-    function selectAllUnits(state, occ = 'double') {
-      const selected = [];
-      UNITS.forEach(u => { if (state && u.type !== 'guide') { selected.push(u.id); unitOccMap[u.id] = occ; } });
-      buildUnitsGrid(selected, unitOccMap);
-      recalcPrice();
-    }
+    window.toggleBoatExpand = id => { expandedBoats[id] = !expandedBoats[id]; renderTimeline(); };
+    window.highlightBooking = (id, on) => document.querySelectorAll(`[data-bk-id="${id}"]`).forEach(el => el.classList.toggle('booking-bar-hover', on));
 
-    function getSelectedUnits() {
-      return Array.from(document.querySelectorAll('input[name="unit"]:checked')).map(cb => cb.value);
-    }
+    // ==================== 9. BOOKINGS TABLE ====================
+    window.renderBookingsTable = function() {
+      const tbody = document.getElementById('bookingsTableBody');
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const fb = document.getElementById('filterBoat').value;
+      const ft = document.getElementById('filterType').value;
+      const fs = document.getElementById('filterStatus').value;
 
-    function getCounts() {
-      let cabD = 0, cabS = 0, suiD = 0, suiS = 0;
-      getSelectedUnits().forEach(id => {
-        const u = UNITS.find(x => x.id === id);
-        if (!u || u.type === 'guide') return;
-        const isSingle = unitOccMap[id] === 'single';
-        if (u.type === 'suite') { if (isSingle) suiS++; else suiD++; }
+      const list = state.bookings.filter(b => {
+        const mq = !q || b.guestName.toLowerCase().includes(q) || (b.phone||'').includes(q) || (b.agentName||'').toLowerCase().includes(q);
+        return mq && (!fb || b.boatId === fb) && (!ft || b.type === ft) && (!fs || b.status === fs);
+      }).sort((a, b) => a.startDate.localeCompare(b.startDate));
+
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400 text-sm">لا توجد حجوزات مطابقة للبحث</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(b => {
+        const st = STATUS_MAP[b.status] || STATUS_MAP.confirmed;
+        const nights = diffNights(b.startDate, b.endDate);
+        const rem = Math.max(0, Number(b.totalPrice||0) - Number(b.paidAmount||0));
+        const comm = calcCommission(b);
+        return `<tr class="hover:bg-slate-50/80 transition">
+          <td class="py-3 px-4">
+            <div class="font-extrabold text-slate-900">${b.guestName}</div>
+            <div class="text-xs text-slate-500">${b.phone || '-'} • ${b.pax || 1} ضيوف</div>
+            ${b.agentName ? `<div class="text-[11px] font-bold text-amber-700">وسيط: ${b.agentName}</div>` : ''}
+          </td>
+          <td class="py-3 px-4">
+            <div class="font-bold text-slate-800">${getBoat(b.boatId).name}</div>
+            <div class="text-xs ${b.type === 'charter' ? 'text-amber-700 font-bold' : 'text-teal-700 font-semibold'}">${formatCabinSummary(b)}</div>
+          </td>
+          <td class="py-3 px-4">
+            <div class="font-bold text-xs sm:text-sm text-slate-800">${fmtArDate(b.startDate)} ← ${fmtArDate(b.endDate, true)}</div>
+            <div class="text-[11px] text-slate-400">${nights} ليالي • ${b.route || ''}</div>
+          </td>
+          <td class="py-3 px-4">
+            <div class="font-extrabold text-slate-900">${fmtMoney(b.totalPrice, b.currency)}</div>
+            ${comm > 0 ? `<div class="text-[11px] font-bold text-amber-700">عمولة: ${fmtMoney(comm, b.currency)}</div>` : ''}
+            <div class="text-[11px] font-bold ${rem > 0 ? 'text-rose-600' : 'text-emerald-600'}">${rem > 0 ? `متبقي: ${fmtMoney(rem, b.currency)}` : 'خالص ✓'}</div>
+          </td>
+          <td class="py-3 px-4">
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold border ${st.badge}">${st.label}</span>
+          </td>
+          <td class="py-3 px-4 text-center">
+            <div class="flex items-center justify-center gap-1.5">
+              <button onclick="openBookingModal({bookingId:'${b.id}'})" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer">تعديل</button>
+              <button onclick="copyBookingWA('${b.id}')" title="نسخ للواتساب" class="p-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs cursor-pointer">💬</button>
+            </div>
+          </td>
+        </tr>`;
+      }).join('');
+    };
+
+    // ==================== 10. BOOKING MODAL, SINGLE/DOUBLE & PER-NIGHT PRICING ====================
+    window.openBookingModal = function(opts = {}) {
+      document.getElementById('bookingForm').reset();
+      document.getElementById('fBookingId').value = '';
+      document.getElementById('btnDeleteBooking').classList.add('hidden');
+      document.getElementById('btnCopyBookingWA').classList.add('hidden');
+      document.getElementById('bModalAudit').classList.add('hidden');
+      cabinOccupancyMap = {};
+
+      const fBoat = document.getElementById('fBoatId');
+      const fStart = document.getElementById('fStartDate');
+      const fEnd = document.getElementById('fEndDate');
+      [fBoat, fStart, fEnd].forEach(el => { el.disabled = false; el.classList.remove('bg-slate-100', 'cursor-not-allowed'); });
+      document.getElementById('quickDurationBar').classList.remove('hidden');
+
+      if (opts.bookingId) {
+        const b = state.bookings.find(x => x.id === opts.bookingId);
+        if (!b) return;
+        document.getElementById('bModalTitle').textContent = 'تعديل تفاصيل الحجز';
+        const au = document.getElementById('bModalAudit');
+        au.textContent = `أنشئ بواسطة: ${b.createdBy || '-'} (${b.createdAt || ''})${b.updatedBy ? ` • آخر تعديل: ${b.updatedBy} (${b.updatedAt})` : ''}`;
+        au.classList.remove('hidden');
+
+        document.getElementById('fBookingId').value = b.id;
+        fBoat.value = b.boatId;
+        fStart.value = b.startDate;
+        fEnd.value = b.endDate;
+        document.getElementById('fRoute').value = b.route || '';
+        document.getElementById('fGuestName').value = b.guestName;
+        document.getElementById('fPhone').value = b.phone || '';
+        document.getElementById('fPax').value = b.pax || 2;
+        document.getElementById('fStatus').value = b.status || 'confirmed';
+        document.getElementById('fCurrency').value = b.currency || 'USD';
+        document.getElementById('fCabSingleRate').value = b.cabSingleRate || 0;
+        document.getElementById('fCabDoubleRate').value = b.cabDoubleRate || 0;
+        document.getElementById('fSuiteSingleRate').value = b.suiteSingleRate || 0;
+        document.getElementById('fSuiteDoubleRate').value = b.suiteDoubleRate || 0;
+        document.getElementById('fTotalPrice').value = b.totalPrice || 0;
+        document.getElementById('fPaidAmount').value = b.paidAmount || 0;
+        document.getElementById('fAgentName').value = b.agentName || '';
+        document.getElementById('fCommType').value = b.commType || 'percent';
+        document.getElementById('fCommValue').value = b.commValue || 0;
+        document.getElementById('fNotes').value = b.notes || '';
+        selectedCabins = b.type === 'individual' ? [...(b.cabinIds || [])] : [];
+        cabinOccupancyMap = { ...(b.cabinOccupancy || {}) };
+        setFormType(b.type, false);
+
+        if (isAdmin()) document.getElementById('btnDeleteBooking').classList.remove('hidden');
+        document.getElementById('btnCopyBookingWA').classList.remove('hidden');
+      } else if (opts.joinTripKey) {
+        const [bId, sDate, eDate] = opts.joinTripKey.split('|');
+        const trip = deriveTrips(bId).find(t => t.key === opts.joinTripKey);
+        document.getElementById('bModalTitle').textContent = 'إضافة حجز كابينة على الرحلة القائمة';
+        fBoat.value = bId;
+        fStart.value = sDate;
+        fEnd.value = eDate;
+        document.getElementById('fRoute').value = trip ? trip.route : '';
+        selectedCabins = opts.cabinId ? [opts.cabinId] : [];
+        if (opts.cabinId && opts.cabinId <= 10) cabinOccupancyMap[opts.cabinId] = 'double';
+        setFormType('individual', false);
+        [fBoat, fStart, fEnd].forEach(el => { el.disabled = true; el.classList.add('bg-slate-100', 'cursor-not-allowed'); });
+        document.getElementById('quickDurationBar').classList.add('hidden');
+      } else {
+        document.getElementById('bModalTitle').textContent = 'إضافة رحلة / حجز جديد';
+        fBoat.value = opts.boatId || (activeBoatTab === 'boat2' ? 'boat2' : 'boat1');
+        const sISO = opts.startDate || toISO(currentYear, currentMonth, 1);
+        fStart.value = sISO;
+        fEnd.value = addDays(sISO, 4);
+        document.getElementById('fRoute').value = 'الأقصر ← أسوان';
+        selectedCabins = opts.cabinId ? [opts.cabinId] : [];
+        if (opts.cabinId && opts.cabinId <= 10) cabinOccupancyMap[opts.cabinId] = 'double';
+        setFormType(opts.type || 'individual', false);
+      }
+
+      onBookingInputChanged();
+      document.getElementById('bookingModal').classList.remove('hidden');
+    };
+
+    window.closeBookingModal = () => document.getElementById('bookingModal').classList.add('hidden');
+    window.applyQuickDuration = n => { const s = document.getElementById('fStartDate').value; if (s) { document.getElementById('fEndDate').value = addDays(s, n); onBookingInputChanged(); } };
+
+    window.setFormType = function(type, trigger = true) {
+      document.getElementById('fBookingType').value = type;
+      const bIn = document.getElementById('btnTypeIndiv'), bCh = document.getElementById('btnTypeCharter');
+      if (type === 'charter') {
+        bCh.className = 'py-2 rounded-lg text-xs font-extrabold transition cursor-pointer bg-amber-500 text-slate-950 shadow-sm';
+        bIn.className = 'py-2 rounded-lg text-xs font-extrabold transition cursor-pointer text-slate-600';
+        document.getElementById('cabinPickerBox').classList.add('hidden');
+        document.getElementById('perNightPricingBox').classList.add('hidden');
+      } else {
+        bIn.className = 'py-2 rounded-lg text-xs font-extrabold transition cursor-pointer bg-teal-600 text-white shadow-sm';
+        bCh.className = 'py-2 rounded-lg text-xs font-extrabold transition cursor-pointer text-slate-600';
+        document.getElementById('cabinPickerBox').classList.remove('hidden');
+        document.getElementById('perNightPricingBox').classList.remove('hidden');
+      }
+      if (trigger) onBookingInputChanged();
+    };
+
+    window.recalcFromRates = function() {
+      const type = document.getElementById('fBookingType').value;
+      if (type !== 'individual') return;
+      const nights = Math.max(1, diffNights(document.getElementById('fStartDate').value, document.getElementById('fEndDate').value));
+      const boat = getBoat(document.getElementById('fBoatId').value);
+
+      let cabS = 0, cabD = 0, suiS = 0, suiD = 0;
+      selectedCabins.forEach(cid => {
+        const c = boat.cabins.find(x => x.id === cid);
+        if (!c || c.type === 'مرشد' || cid === 11) return;
+        const isSingle = cabinOccupancyMap[cid] === 'single';
+        if (c.type === 'سويت') { if (isSingle) suiS++; else suiD++; }
         else { if (isSingle) cabS++; else cabD++; }
       });
-      return { cabD, cabS, suiD, suiS };
-    }
 
-    function updateUnitSummary() {
-      const { cabD, cabS, suiD, suiS } = getCounts();
-      const guests = (cabD * 2) + cabS + (suiD * 2) + suiS;
-      document.getElementById('cabins-summary-badge').textContent =
-        `كباين: ${cabD} دبل / ${cabS} سنجل • سويت: ${suiD} دبل / ${suiS} سنجل (الضيوف: ${guests})`;
-      if (guests > 0) document.getElementById('b-guests').value = guests;
-    }
+      const rCabS = Number(document.getElementById('fCabSingleRate').value || 0);
+      const rCabD = Number(document.getElementById('fCabDoubleRate').value || 0);
+      const rSuiS = Number(document.getElementById('fSuiteSingleRate').value || 0);
+      const rSuiD = Number(document.getElementById('fSuiteDoubleRate').value || 0);
 
-    function updatePricingUI() {
-      const type = document.getElementById('b-pricing-type').value;
-      const isCharter = type === 'charter';
-      document.getElementById('wrap-unit-prices').classList.toggle('hidden', isCharter);
-      document.getElementById('wrap-charter-price').classList.toggle('hidden', !isCharter);
-      if (!isCharter) {
-        const isPerson = type === 'person_night';
-        document.getElementById('lbl-cab-s').textContent = isPerson ? 'سعر الفرد - كابينة سنجل / ليلة ($)' : 'سعر كابينة سنجل / ليلة ($)';
-        document.getElementById('lbl-cab-d').textContent = isPerson ? 'سعر الفرد - كابينة دبل / ليلة ($)' : 'سعر كابينة دبل / ليلة ($)';
-        document.getElementById('lbl-sui-s').textContent = isPerson ? 'سعر الفرد - سويت سنجل / ليلة ($)' : 'سعر سويت سنجل / ليلة ($)';
-        document.getElementById('lbl-sui-d').textContent = isPerson ? 'سعر الفرد - سويت دبل / ليلة ($)' : 'سعر سويت دبل / ليلة ($)';
+      const calc = nights * ((cabS * rCabS) + (cabD * 2 * rCabD) + (suiS * rSuiS) + (suiD * 2 * rSuiD));
+      document.getElementById('autoCalcHint').textContent = `(${nights} ليالي × ${cabS + cabD * 2 + suiS + suiD * 2} أفراد)`;
+      if (calc > 0) document.getElementById('fTotalPrice').value = calc;
+      recalcFormMoney();
+    };
+
+    window.recalcFormMoney = function() {
+      const cur = document.getElementById('fCurrency').value;
+      const tot = Number(document.getElementById('fTotalPrice').value || 0);
+      const paid = Number(document.getElementById('fPaidAmount').value || 0);
+      const commType = document.getElementById('fCommType').value;
+      const commVal = Number(document.getElementById('fCommValue').value || 0);
+      const comm = commType === 'percent' ? Math.round((tot * commVal) / 100) : commVal;
+      document.getElementById('fRemainingDisplay').value = fmtMoney(Math.max(0, tot - paid), cur);
+      document.getElementById('fNetDisplay').value = fmtMoney(Math.max(0, tot - comm), cur);
+    };
+
+    window.onBookingInputChanged = function() {
+      const bookingId = document.getElementById('fBookingId').value;
+      const boatId = document.getElementById('fBoatId').value;
+      const startDate = document.getElementById('fStartDate').value;
+      const endDate = document.getElementById('fEndDate').value;
+      const status = document.getElementById('fStatus').value;
+      let type = document.getElementById('fBookingType').value;
+
+      const nights = diffNights(startDate, endDate);
+      document.getElementById('fNightsLabel').textContent = nights > 0 ? `${nights} ليالي` : 'تاريخ غير صحيح';
+
+      const joinBanner = document.getElementById('joinTripBanner');
+      const conflictBox = document.getElementById('conflictBox');
+      const conflictText = document.getElementById('conflictBoxText');
+      const snapCont = document.getElementById('smartSnapContainer');
+      const saveBtn = document.getElementById('btnSaveBooking');
+      const btnCh = document.getElementById('btnTypeCharter');
+
+      joinBanner.classList.add('hidden');
+      conflictBox.classList.add('hidden');
+      snapCont.classList.add('hidden');
+      btnCh.disabled = false;
+      btnCh.classList.remove('opacity-40', 'cursor-not-allowed');
+
+      let blocked = false;
+      let exactTrip = null;
+
+      if (!startDate || !endDate || nights <= 0) {
+        blocked = true;
+        conflictText.textContent = 'تاريخ العودة يجب أن يكون بعد تاريخ الإبحار بيوم واحد على الأقل.';
+        conflictBox.classList.remove('hidden');
+      } else if (status !== 'cancelled') {
+        const otherActive = activeBookings().filter(b => b.id !== bookingId && b.boatId === boatId);
+        const overlapping = otherActive.filter(b => b.startDate < endDate && b.endDate > startDate);
+        const partialOverlap = overlapping.find(b => b.startDate !== startDate || b.endDate !== endDate);
+        const exactMatch = overlapping.filter(b => b.startDate === startDate && b.endDate === endDate);
+
+        if (partialOverlap) {
+          blocked = true;
+          conflictText.textContent = `لا يمكن الحجز بهذه التواريخ! توجد رحلة قائمة على المركب من ${fmtArDate(partialOverlap.startDate)} إلى ${fmtArDate(partialOverlap.endDate)} ولا يجوز التداخل الجزئي في مواعيد الإبحار.`;
+          conflictBox.classList.remove('hidden');
+
+          if (partialOverlap.type === 'individual') {
+            const free = 10 - countGuestCabinsUsed(boatId, partialOverlap.startDate, partialOverlap.endDate);
+            if (free > 0) {
+              document.getElementById('smartSnapBtnText').textContent = `مطابقة التواريخ مع الرحلة القائمة (${fmtArDate(partialOverlap.startDate)} ← ${fmtArDate(partialOverlap.endDate)}) — متاح ${free} كباين`;
+              document.getElementById('smartSnapBtn').onclick = () => {
+                document.getElementById('fStartDate').value = partialOverlap.startDate;
+                document.getElementById('fEndDate').value = partialOverlap.endDate;
+                setFormType('individual', false);
+                onBookingInputChanged();
+              };
+              snapCont.classList.remove('hidden');
+            }
+          }
+        } else if (exactMatch.length > 0) {
+          const hasCharter = exactMatch.some(b => b.type === 'charter');
+          if (hasCharter) {
+            blocked = true;
+            conflictText.textContent = `المركب محجوز شارتر كامل بالفعل في هذه الفترة (${fmtArDate(startDate)} ← ${fmtArDate(endDate)}).`;
+            conflictBox.classList.remove('hidden');
+          } else {
+            exactTrip = { startDate, endDate };
+            if (type === 'charter') {
+              blocked = true;
+              conflictText.textContent = 'لا يمكن حجز شارتر كامل لوجود حجوزات إنديفيدوال قائمة على نفس الرحلة.';
+              conflictBox.classList.remove('hidden');
+            } else {
+              btnCh.disabled = true;
+              btnCh.classList.add('opacity-40', 'cursor-not-allowed');
+              const free = 10 - countGuestCabinsUsed(boatId, startDate, endDate);
+              document.getElementById('joinTripBannerText').textContent = `انضمام للرحلة القائمة (${fmtArDate(startDate)} ← ${fmtArDate(endDate)}) — متبقي ${free} كباين متاحة`;
+              joinBanner.classList.remove('hidden');
+            }
+          }
+        }
       }
-    }
 
-    function recalcPrice() {
-      const start = document.getElementById('b-start').value;
-      const end = document.getElementById('b-end').value;
-      const nights = getNightsCount(start, end);
-      document.getElementById('nights-badge').textContent = `(${nights} ليالي)`;
+      if (type === 'individual') {
+        const boat = getBoat(boatId);
+        const bookedMap = exactTrip ? getTripBookedCabinsMap(boatId, startDate, endDate, bookingId || null) : {};
+        selectedCabins = selectedCabins.filter(cid => !bookedMap[cid]);
 
-      const type = document.getElementById('b-pricing-type').value;
-      const { cabD, cabS, suiD, suiS } = getCounts();
-      const pCabS = Number(document.getElementById('b-cab-single').value || 0);
-      const pCabD = Number(document.getElementById('b-cab-double').value || 0);
-      const pSuiS = Number(document.getElementById('b-suite-single').value || 0);
-      const pSuiD = Number(document.getElementById('b-suite-double').value || 0);
-      const pCharter = Number(document.getElementById('b-charter-price').value || 0);
+        document.getElementById('cabinPickerGrid').innerHTML = boat.cabins.map(c => {
+          const bk = bookedMap[c.id];
+          const isSel = selectedCabins.includes(c.id);
+          const isGuide = c.type === 'مرشد' || c.id === 11;
+          const occ = cabinOccupancyMap[c.id] || 'double';
 
-      let total = 0;
-      if (type === 'charter') {
-        total = pCharter;
-      } else if (type === 'person_night') {
-        total = nights * ((cabS * pCabS) + (cabD * 2 * pCabD) + (suiS * pSuiS) + (suiD * 2 * pSuiD));
-      } else if (type === 'unit_night') {
-        total = nights * ((cabS * pCabS) + (cabD * pCabD) + (suiS * pSuiS) + (suiD * pSuiD));
+          if (bk || (blocked && !exactTrip)) {
+            return `<div class="p-2 rounded-xl border border-rose-200 bg-rose-50/90 text-rose-700 opacity-80 cursor-not-allowed text-center">
+              <div class="font-extrabold text-xs">${c.name}</div>
+              <div class="text-[10px] font-bold truncate mt-0.5">${bk ? `🔒 ${bk.guestName}` : '🔒 غير متاح'}</div>
+            </div>`;
+          }
+
+          return `<div class="p-2 rounded-xl border transition ${isSel ? 'bg-teal-50 border-teal-600 ring-1 ring-teal-500/40' : (c.type==='سويت' ? 'bg-purple-50/60 border-purple-200' : isGuide ? 'bg-amber-50/60 border-amber-200' : 'bg-white border-slate-200')}">
+            <button type="button" onclick="toggleCabin(${c.id})" class="w-full text-center cursor-pointer">
+              <div class="font-extrabold text-xs ${isSel ? 'text-teal-900' : 'text-slate-800'}">${isSel ? '✓ ' : ''}${c.name}</div>
+              <div class="text-[10px] text-slate-500">${c.type}</div>
+            </button>
+            ${isSel && !isGuide ? `
+              <div class="flex gap-1 mt-1.5">
+                <button type="button" onclick="setCabinOcc(${c.id},'double')" class="flex-1 py-0.5 rounded text-[10px] font-extrabold cursor-pointer ${occ==='double' ? 'bg-emerald-600 text-white' : 'bg-white text-slate-600 border border-slate-200'}">دبل (2)</button>
+                <button type="button" onclick="setCabinOcc(${c.id},'single')" class="flex-1 py-0.5 rounded text-[10px] font-extrabold cursor-pointer ${occ==='single' ? 'bg-sky-600 text-white' : 'bg-white text-slate-600 border border-slate-200'}">سنجل (1)</button>
+              </div>` : ''}
+          </div>`;
+        }).join('');
+
+        let totalPax = 0;
+        selectedCabins.forEach(cid => { if (cid <= 10) totalPax += (cabinOccupancyMap[cid] === 'single' ? 1 : 2); });
+        if (totalPax > 0) document.getElementById('fPax').value = totalPax;
+
+        document.getElementById('cabinSelectionBadge').textContent = selectedCabins.length
+          ? `المختار: ${selectedCabins.length} وحدة (${totalPax} ضيوف)`
+          : 'لم يتم اختيار كباين';
+
+        if (!blocked && status !== 'cancelled' && selectedCabins.length === 0) {
+          blocked = true;
+          conflictText.textContent = 'يرجى اختيار كابينة أو سويت واحد على الأقل.';
+          conflictBox.classList.remove('hidden');
+        }
+        recalcFromRates();
+      } else {
+        recalcFormMoney();
       }
 
-      if (total > 0) document.getElementById('b-total').value = total;
-      recalcFinancials();
-    }
+      saveBtn.disabled = blocked;
+      saveBtn.classList.toggle('opacity-50', blocked);
+      saveBtn.classList.toggle('cursor-not-allowed', blocked);
+      return !blocked;
+    };
 
-    function recalcFinancials() {
-      const total = Number(document.getElementById('b-total').value || 0);
-      const paid = Number(document.getElementById('b-paid').value || 0);
-      const commType = document.getElementById('b-comm-type').value;
-      const commVal = Number(document.getElementById('b-comm-value').value || 0);
-      const comm = commType === 'percent' ? Math.round((total * commVal) / 100) : commVal;
-      document.getElementById('b-summary-calc').textContent = `صافي: $${(total - comm).toLocaleString()} | متبقي: $${Math.max(0, total - paid).toLocaleString()}`;
-    }
+    window.toggleCabin = cid => {
+      if (selectedCabins.includes(cid)) {
+        selectedCabins = selectedCabins.filter(x => x !== cid);
+      } else {
+        selectedCabins = [...selectedCabins, cid];
+        if (cid <= 10 && !cabinOccupancyMap[cid]) cabinOccupancyMap[cid] = 'double';
+      }
+      onBookingInputChanged();
+    };
 
-    function openBookingModal() {
-      document.getElementById('booking-form').reset();
-      document.getElementById('booking-id').value = '';
-      document.getElementById('b-vessel').value = selectedVessel;
-      document.getElementById('b-pricing-type').value = 'person_night';
-      document.getElementById('nights-badge').textContent = '(1 ليلة)';
-      document.getElementById('modal-title').textContent = 'إضافة رحلة / حجز جديد';
-      updatePricingUI();
-      buildUnitsGrid([], {});
-      recalcFinancials();
-      document.getElementById('booking-modal').classList.remove('hidden');
-      document.getElementById('booking-modal').classList.add('flex');
-    }
+    window.setCabinOcc = (cid, occ) => {
+      cabinOccupancyMap[cid] = occ;
+      onBookingInputChanged();
+    };
 
-    function closeBookingModal() {
-      document.getElementById('booking-modal').classList.add('hidden');
-      document.getElementById('booking-modal').classList.remove('flex');
-    }
-
-    function editBooking(id) {
-      const b = bookings.find(x => x.id === id);
-      if (!b) return;
-      document.getElementById('booking-id').value = b.id;
-      document.getElementById('b-vessel').value = b.vessel || 'Shepherd I';
-      document.getElementById('b-start').value = b.startDate || '';
-      document.getElementById('b-end').value = b.endDate || '';
-      document.getElementById('b-route').value = b.route || 'الأقصر → أسوان';
-      document.getElementById('b-client').value = b.clientName || '';
-      document.getElementById('b-phone').value = b.phone || '';
-      document.getElementById('b-guests').value = b.guests || 2;
-      document.getElementById('b-pricing-type').value = b.pricingType || 'person_night';
-      document.getElementById('b-cab-single').value = b.cabSinglePrice || 0;
-      document.getElementById('b-cab-double').value = b.cabDoublePrice || 0;
-      document.getElementById('b-suite-single').value = b.suiteSinglePrice || 0;
-      document.getElementById('b-suite-double').value = b.suiteDoublePrice || 0;
-      document.getElementById('b-charter-price').value = b.charterPrice || b.totalPrice || 0;
-      document.getElementById('b-total').value = b.totalPrice || 0;
-      document.getElementById('b-paid').value = b.paidAmount || 0;
-      document.getElementById('b-agent').value = b.agentName || '';
-      document.getElementById('b-comm-type').value = b.commType || 'percent';
-      document.getElementById('b-comm-value').value = b.commValue || 0;
-      document.getElementById('b-status').value = b.status || 'مؤكد';
-      document.getElementById('b-notes').value = b.notes || '';
-      document.getElementById('nights-badge').textContent = `(${getNightsCount(b.startDate, b.endDate)} ليالي)`;
-      document.getElementById('modal-title').textContent = 'تعديل الحجز';
-      updatePricingUI();
-      buildUnitsGrid(b.cabins || [], b.cabinTypes || {});
-      recalcFinancials();
-      document.getElementById('booking-modal').classList.remove('hidden');
-      document.getElementById('booking-modal').classList.add('flex');
-    }
-
-    document.getElementById('booking-form').addEventListener('submit', async (e) => {
+    window.saveBookingForm = async function(e) {
       e.preventDefault();
-      const cabins = getSelectedUnits();
-      if (!cabins.length) { showToast('اختار كابينة أو سويت واحد على الأقل', 'error'); return; }
-      const cabinTypes = {};
-      cabins.forEach(id => { if (id !== 'guide') cabinTypes[id] = unitOccMap[id] || 'double'; });
+      if (!onBookingInputChanged()) return;
 
-      const id = document.getElementById('booking-id').value;
-      const data = {
-        vessel: document.getElementById('b-vessel').value,
-        startDate: document.getElementById('b-start').value,
-        endDate: document.getElementById('b-end').value,
-        route: document.getElementById('b-route').value,
-        cabins, cabinTypes,
-        clientName: document.getElementById('b-client').value.trim(),
-        phone: document.getElementById('b-phone').value.trim(),
-        guests: Number(document.getElementById('b-guests').value || 1),
-        pricingType: document.getElementById('b-pricing-type').value,
-        cabSinglePrice: Number(document.getElementById('b-cab-single').value || 0),
-        cabDoublePrice: Number(document.getElementById('b-cab-double').value || 0),
-        suiteSinglePrice: Number(document.getElementById('b-suite-single').value || 0),
-        suiteDoublePrice: Number(document.getElementById('b-suite-double').value || 0),
-        charterPrice: Number(document.getElementById('b-charter-price').value || 0),
-        totalPrice: Number(document.getElementById('b-total').value || 0),
-        paidAmount: Number(document.getElementById('b-paid').value || 0),
-        agentName: document.getElementById('b-agent').value.trim(),
-        commType: document.getElementById('b-comm-type').value,
-        commValue: Number(document.getElementById('b-comm-value').value || 0),
-        status: document.getElementById('b-status').value,
-        notes: document.getElementById('b-notes').value.trim(),
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      const id = document.getElementById('fBookingId').value;
+      const existing = id ? state.bookings.find(x => x.id === id) : null;
+      const type = document.getElementById('fBookingType').value;
+      const boatId = document.getElementById('fBoatId').value;
+      const startDate = document.getElementById('fStartDate').value;
+      const endDate = document.getElementById('fEndDate').value;
+      const guestName = document.getElementById('fGuestName').value.trim();
+
+      const cabinOccupancy = {};
+      if (type === 'individual') {
+        selectedCabins.forEach(cid => { if (cid <= 10) cabinOccupancy[cid] = cabinOccupancyMap[cid] || 'double'; });
+      }
+
+      const record = {
+        id: id || 'bk' + Date.now().toString().slice(-6),
+        boatId, type, startDate, endDate,
+        route: document.getElementById('fRoute').value.trim(),
+        cabinIds: type === 'charter' ? [1,2,3,4,5,6,7,8,9,10] : [...selectedCabins].sort((a,b)=>a-b),
+        cabinOccupancy,
+        cabSingleRate: Number(document.getElementById('fCabSingleRate').value || 0),
+        cabDoubleRate: Number(document.getElementById('fCabDoubleRate').value || 0),
+        suiteSingleRate: Number(document.getElementById('fSuiteSingleRate').value || 0),
+        suiteDoubleRate: Number(document.getElementById('fSuiteDoubleRate').value || 0),
+        guestName,
+        phone: document.getElementById('fPhone').value.trim(),
+        pax: Number(document.getElementById('fPax').value || 1),
+        currency: document.getElementById('fCurrency').value,
+        totalPrice: Number(document.getElementById('fTotalPrice').value || 0),
+        paidAmount: Number(document.getElementById('fPaidAmount').value || 0),
+        agentName: document.getElementById('fAgentName').value.trim(),
+        commType: document.getElementById('fCommType').value,
+        commValue: Number(document.getElementById('fCommValue').value || 0),
+        status: document.getElementById('fStatus').value,
+        notes: document.getElementById('fNotes').value.trim(),
+        createdBy: existing ? (existing.createdBy || currentUserLabel) : currentUserLabel,
+        createdAt: existing ? (existing.createdAt || getNowTs()) : getNowTs(),
+        updatedBy: existing ? currentUserLabel : '',
+        updatedAt: existing ? getNowTs() : ''
       };
 
-      try {
-        if (id) { await db.collection('bookings').doc(id).update(data); showToast('تم تحديث الحجز بنجاح'); }
-        else { data.createdAt = firebase.firestore.FieldValue.serverTimestamp(); await db.collection('bookings').add(data); showToast('تم إضافة الحجز بنجاح'); }
-        closeBookingModal();
-      } catch (err) { showToast('حصل خطأ في الحفظ: ' + err.message, 'error'); }
-    });
-
-    async function deleteBooking(id) {
-      if (!confirm('متأكد إنك عايز تمسح الحجز ده؟')) return;
-      try { await db.collection('bookings').doc(id).delete(); showToast('تم مسح الحجز'); }
-      catch (err) { showToast('خطأ في المسح: ' + err.message, 'error'); }
-    }
-
-    function exportBackup() {
-      const blob = new Blob([JSON.stringify(bookings, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = `shepherd-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click(); URL.revokeObjectURL(url);
-      showToast('تم تحميل النسخة الاحتياطية');
-    }
-
-    function importBackup(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async (e) => {
+      if (isCloudMode) {
         try {
-          const list = JSON.parse(e.target.result);
-          if (!Array.isArray(list)) throw new Error('ملف غير صالح');
-          for (const item of list) { const { id, ...rest } = item; await db.collection('bookings').add(rest); }
-          showToast(`تم استيراد ${list.length} حجز بنجاح`);
-        } catch (err) { showToast('خطأ في الاستيراد: ' + err.message, 'error'); }
+          await setDoc(doc(db, 'bookings', record.id), record);
+          await addAuditEntry(id ? `تعديل حجز "${guestName}" على ${getBoat(boatId).name}` : `إضافة حجز ${type==='charter'?'شارتر':'إنديفيدوال'} لـ "${guestName}" على ${getBoat(boatId).name}`);
+          showToast(id ? 'تم تحديث الحجز سحابياً ✓' : 'تم حفظ الحجز سحابياً ✓');
+        } catch (err) { handleFirestoreError(err); return; }
+      } else {
+        if (id) { const idx = state.bookings.findIndex(x => x.id === id); if (idx !== -1) state.bookings[idx] = record; }
+        else state.bookings.push(record);
+        await addAuditEntry(id ? `تعديل حجز "${guestName}"` : `إضافة حجز "${guestName}"`);
+        renderAll();
+        showToast('تم الحفظ (وضع تجريبي)');
+      }
+      closeBookingModal();
+    };
+
+    window.deleteCurrentBooking = () => { const id = document.getElementById('fBookingId').value; if (id) confirmDeleteBooking(id, true); };
+
+    window.confirmDeleteBooking = function(id, closeEdit = false) {
+      if (!isAdmin()) { showToast('الحذف متاح للمدير فقط', 'error'); return; }
+      openConfirm('حذف الحجز', 'هل أنت متأكد من حذف هذا الحجز نهائياً؟', async () => {
+        const b = state.bookings.find(x => x.id === id);
+        if (isCloudMode) await deleteDoc(doc(db, 'bookings', id));
+        else { state.bookings = state.bookings.filter(x => x.id !== id); renderAll(); }
+        await addAuditEntry(`حذف حجز "${b ? b.guestName : id}"`);
+        if (closeEdit) closeBookingModal();
+        showToast('تم حذف الحجز بنجاح');
+      });
+    };
+
+    // ==================== 11. TRIP MANIFEST & RESCHEDULE ====================
+    window.openTripModal = function(tripKey) {
+      const trip = deriveTrips().find(t => t.key === tripKey);
+      if (!trip) return;
+      activeTripKey = tripKey;
+
+      const boat = getBoat(trip.boatId);
+      const nights = diffNights(trip.startDate, trip.endDate);
+      const used = trip.type === 'charter' ? 10 : countGuestCabinsUsed(trip.boatId, trip.startDate, trip.endDate);
+      const totalPax = trip.bookings.reduce((s, b) => s + Number(b.pax || 0), 0);
+
+      document.getElementById('tmTitle').textContent = `${trip.type === 'charter' ? '👑 بيان رحلة شارتر كامل' : '👥 بيان رحلة إنديفيدوال'} — ${boat.name}`;
+      document.getElementById('tmSub').textContent = `${fmtArDate(trip.startDate, true)} ← ${fmtArDate(trip.endDate, true)} (${nights} ليالي) • ${trip.route || ''}`;
+
+      document.getElementById('tmStatsGrid').innerHTML = `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center"><div class="text-[11px] font-bold text-slate-500">إشغال الكباين</div><div class="text-lg font-black text-slate-900">${used} / 10</div></div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center"><div class="text-[11px] font-bold text-slate-500">إجمالي الضيوف</div><div class="text-lg font-black text-teal-700">${totalPax}</div></div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center"><div class="text-[11px] font-bold text-slate-500">عدد الحجوزات</div><div class="text-lg font-black text-slate-900">${trip.bookings.length}</div></div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center"><div class="text-[11px] font-bold text-slate-500">المتبقي</div><div class="text-lg font-black ${10-used>0?'text-emerald-600':'text-amber-600'}">${10-used} كباين</div></div>
+      `;
+
+      document.getElementById('tmAddCabinBtn').classList.toggle('hidden', !(trip.type === 'individual' && used < 10));
+      document.getElementById('btnTripReschedule').classList.toggle('hidden', !isAdmin());
+      document.getElementById('btnDeleteTrip').classList.toggle('hidden', !isAdmin());
+
+      document.getElementById('tmBookingsList').innerHTML = trip.bookings.map(b => {
+        const rem = Math.max(0, Number(b.totalPrice||0) - Number(b.paidAmount||0));
+        const st = STATUS_MAP[b.status] || STATUS_MAP.confirmed;
+        return `<div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="font-extrabold text-sm text-slate-900">${b.guestName} <span class="text-xs font-normal text-slate-500">• ${b.phone||'-'}</span></div>
+            <div class="text-xs text-slate-600 mt-0.5">${formatCabinSummary(b)} • ${b.pax} ضيوف • <b>${fmtMoney(b.totalPrice,b.currency)}</b> (${rem>0?`متبقي ${fmtMoney(rem,b.currency)}`:'خالص ✓'})</div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${st.badge}">${st.label}</span>
+            <button onclick="openBookingModal({bookingId:'${b.id}'})" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold cursor-pointer">تعديل</button>
+            <button onclick="copyBookingWA('${b.id}')" class="p-1.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs cursor-pointer">💬</button>
+            ${isAdmin() ? `<button onclick="confirmDeleteBooking('${b.id}')" class="p-1.5 rounded-lg bg-rose-50 text-rose-600 text-xs cursor-pointer">🗑️</button>` : ''}
+          </div>
+        </div>`;
+      }).join('');
+
+      toggleRescheduleBox(false);
+      document.getElementById('tripModal').classList.remove('hidden');
+    };
+
+    window.closeTripModal = () => { document.getElementById('tripModal').classList.add('hidden'); activeTripKey = null; };
+    window.addCabinToCurrentTrip = () => { const k = activeTripKey; closeTripModal(); openBookingModal({ joinTripKey: k }); };
+
+    window.toggleRescheduleBox = function(show) {
+      const box = document.getElementById('rescheduleBox');
+      if (!show) { box.classList.add('hidden'); return; }
+      const [, s, e] = activeTripKey.split('|');
+      document.getElementById('rsStartDate').value = s;
+      document.getElementById('rsEndDate').value = e;
+      box.classList.remove('hidden');
+      validateReschedule();
+    };
+
+    window.validateReschedule = function() {
+      const [boatId, oldS, oldE] = activeTripKey.split('|');
+      const s = document.getElementById('rsStartDate').value;
+      const e = document.getElementById('rsEndDate').value;
+      const errEl = document.getElementById('rsError'), btn = document.getElementById('rsSaveBtn');
+      if (!s || !e || diffNights(s, e) <= 0) {
+        errEl.textContent = 'تاريخ العودة يجب أن يكون بعد تاريخ الإبحار.';
+        errEl.classList.remove('hidden'); btn.disabled = true; return false;
+      }
+      const conflict = activeBookings().find(b => b.boatId === boatId && !(b.startDate === oldS && b.endDate === oldE) && b.startDate < e && b.endDate > s);
+      if (conflict) {
+        errEl.textContent = `⛔ تعارض! توجد رحلة أخرى من ${fmtArDate(conflict.startDate)} إلى ${fmtArDate(conflict.endDate)}.`;
+        errEl.classList.remove('hidden'); btn.disabled = true; return false;
+      }
+      errEl.classList.add('hidden'); btn.disabled = false; return true;
+    };
+
+    window.applyTripReschedule = async function() {
+      if (!isAdmin() || !validateReschedule()) return;
+      const [boatId, oldS, oldE] = activeTripKey.split('|');
+      const newS = document.getElementById('rsStartDate').value;
+      const newE = document.getElementById('rsEndDate').value;
+      const targets = state.bookings.filter(b => b.boatId === boatId && b.startDate === oldS && b.endDate === oldE);
+
+      for (const b of targets) {
+        const updated = { ...b, startDate: newS, endDate: newE, updatedBy: currentUserLabel, updatedAt: getNowTs() };
+        if (isCloudMode) await setDoc(doc(db, 'bookings', b.id), updated);
+        else { const idx = state.bookings.findIndex(x => x.id === b.id); if (idx !== -1) state.bookings[idx] = updated; }
+      }
+      await addAuditEntry(`تعديل مواعيد رحلة ${getBoat(boatId).name} إلى (${fmtArDate(newS)} ← ${fmtArDate(newE)})`);
+      activeTripKey = `${boatId}|${newS}|${newE}`;
+      if (!isCloudMode) { renderAll(); openTripModal(activeTripKey); }
+      showToast('تم تحديث مواعيد الرحلة بالكامل ✓');
+    };
+
+    window.confirmDeleteCurrentTrip = function() {
+      if (!isAdmin() || !activeTripKey) return;
+      const [boatId, s, e] = activeTripKey.split('|');
+      openConfirm('حذف الرحلة بالكامل', 'سيتم حذف جميع الحجوزات المسجلة على هذه الرحلة نهائياً. هل أنت متأكد؟', async () => {
+        const targets = state.bookings.filter(b => b.boatId === boatId && b.startDate === s && b.endDate === e);
+        if (isCloudMode) { for (const b of targets) await deleteDoc(doc(db, 'bookings', b.id)); }
+        else { state.bookings = state.bookings.filter(b => !(b.boatId === boatId && b.startDate === s && b.endDate === e)); renderAll(); }
+        await addAuditEntry(`حذف رحلة ${getBoat(boatId).name} بالكامل (${targets.length} حجوزات)`);
+        closeTripModal();
+        showToast('تم حذف الرحلة بالكامل');
+      });
+    };
+
+    // ==================== 12. WHATSAPP COPY & EXPORT ====================
+    function copyText(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast(msg); } catch (e) { showToast('تعذر النسخ', 'error'); }
+      document.body.removeChild(ta);
+    }
+
+    window.copyCurrentBookingWA = () => { const id = document.getElementById('fBookingId').value; if (id) copyBookingWA(id); };
+    window.copyBookingWA = function(id) {
+      const b = state.bookings.find(x => x.id === id);
+      if (!b) return;
+      const nights = diffNights(b.startDate, b.endDate);
+      const rem = Math.max(0, Number(b.totalPrice||0) - Number(b.paidAmount||0));
+      const msg = [
+        `🚢 *Shepherd Dahabiya - تأكيد حجز*`,
+        `━━━━━━━━━━━━━━━━━━`,
+        `⚓ *المركب:* ${getBoat(b.boatId).name}`,
+        `🏷️ *التفاصيل:* ${formatCabinSummary(b)}`,
+        `👤 *العميل:* ${b.guestName}`,
+        `📅 *المواعيد:* ${fmtArDate(b.startDate,true)} ← ${fmtArDate(b.endDate,true)} (${nights} ليالي)`,
+        b.route ? `🧭 *المسار:* ${b.route}` : '',
+        `👥 *الضيوف:* ${b.pax}`,
+        `━━━━━━━━━━━━━━━━━━`,
+        `💰 *الإجمالي:* ${fmtMoney(b.totalPrice,b.currency)}`,
+        `✅ *المدفوع:* ${fmtMoney(b.paidAmount,b.currency)}`,
+        `⏳ *المتبقي:* ${fmtMoney(rem,b.currency)}`
+      ].filter(Boolean).join('\n');
+      copyText(msg, 'تم نسخ ملخص الحجز للواتساب ✓');
+    };
+
+    window.copyTripManifestWA = function() {
+      const t = deriveTrips().find(x => x.key === activeTripKey);
+      if (!t) return;
+      const nights = diffNights(t.startDate, t.endDate);
+      const used = t.type==='charter'?10:countGuestCabinsUsed(t.boatId,t.startDate,t.endDate);
+      const lines = [
+        `📋 *بيان رحلة - ${getBoat(t.boatId).name}*`,
+        `📅 ${fmtArDate(t.startDate,true)} ← ${fmtArDate(t.endDate,true)} (${nights} ليالي)`,
+        `🧭 ${t.route || '-'} | ${t.type==='charter'?'شارتر كامل':`إنديفيدوال (${used}/10)`}`,
+        `━━━━━━━━━━━━━━━━━━`
+      ];
+      t.bookings.forEach((b, i) => {
+        const rem = Math.max(0, Number(b.totalPrice||0) - Number(b.paidAmount||0));
+        lines.push(`${i+1}. *${b.guestName}* — ${formatCabinSummary(b)} | ${b.pax} ضيوف | متبقي: ${fmtMoney(rem,b.currency)}`);
+      });
+      copyText(lines.join('\n'), 'تم نسخ بيان الرحلة للواتساب ✓');
+    };
+
+    window.exportToCSV = function() {
+      const headers = ['المركب','النوع','الإبحار','العودة','الليالي','المسار','العميل','الوسيط','الهاتف','الكباين','الضيوف','العملة','الإجمالي','العمولة','المدفوع','المتبقي','الحالة'];
+      const rows = state.bookings.map(b => {
+        const nights = diffNights(b.startDate, b.endDate);
+        const rem = Math.max(0, Number(b.totalPrice||0) - Number(b.paidAmount||0));
+        const comm = calcCommission(b);
+        return [getBoat(b.boatId).name, b.type==='charter'?'شارتر':'إنديفيدوال', b.startDate, b.endDate, nights, b.route||'', b.guestName, b.agentName||'', b.phone||'', formatCabinSummary(b), b.pax, b.currency, b.totalPrice, comm, b.paidAmount, rem, (STATUS_MAP[b.status]||{}).label||b.status].map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',');
+      });
+      const blob = new Blob(['\uFEFF' + [headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `Shepherd_Dahabiya_${currentYear}_${pad(currentMonth+1)}.csv`; a.click(); URL.revokeObjectURL(url);
+      showToast('تم تصدير ملف Excel بنجاح ✓');
+    };
+
+    // ==================== 13. SETTINGS, BACKUP & AUDIT ====================
+    window.openSettingsModal = function() {
+      if (!isAdmin()) return;
+      renderAdminEmails();
+      document.getElementById('settingsBoatsBody').innerHTML = state.boats.map((boat, idx) => `
+        <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3">
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="text-xs font-extrabold text-slate-700">اسم المركب ${idx+1}:</label>
+            <input type="text" id="setBoat_${boat.id}" value="${boat.name}" class="flex-1 min-w-[200px] px-3 py-2 text-sm font-bold bg-white border border-slate-300 rounded-xl" />
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            ${boat.cabins.map(c => `<div class="p-2 bg-white rounded-xl border border-slate-200 space-y-1.5">
+              <input type="text" id="setCabName_${boat.id}_${c.id}" value="${c.name}" class="w-full px-2 py-1 text-xs font-bold border border-slate-200 rounded-lg" />
+              <select id="setCabType_${boat.id}_${c.id}" class="w-full px-2 py-1 text-[11px] bg-slate-50 border border-slate-200 rounded-lg">
+                <option value="كابينة" ${c.type==='كابينة'?'selected':''}>كابينة</option>
+                <option value="سويت" ${c.type==='سويت'?'selected':''}>سويت</option>
+                <option value="مرشد" ${c.type==='مرشد'?'selected':''}>مرشد</option>
+              </select>
+            </div>`).join('')}
+          </div>
+        </div>`).join('');
+      document.getElementById('settingsModal').classList.remove('hidden');
+    };
+    window.closeSettingsModal = () => document.getElementById('settingsModal').classList.add('hidden');
+
+    function renderAdminEmails() {
+      document.getElementById('adminEmailsList').innerHTML = (state.admins || []).map(em => `
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-indigo-200 text-xs font-bold text-indigo-900">
+          <span>👑 ${em}</span>
+          <button type="button" onclick="removeAdminEmail('${em}')" class="text-rose-500 hover:text-rose-700 font-extrabold cursor-pointer">✕</button>
+        </span>`).join('');
+    }
+    window.addAdminEmail = e => { e.preventDefault(); const em = document.getElementById('newAdminEmail').value.trim().toLowerCase(); if (em && !state.admins.includes(em)) { state.admins.push(em); document.getElementById('newAdminEmail').value = ''; renderAdminEmails(); } };
+    window.removeAdminEmail = em => { state.admins = state.admins.filter(x => x !== em); renderAdminEmails(); };
+
+    window.saveSettings = async function() {
+      if (!isAdmin()) return;
+      state.boats.forEach(boat => {
+        const bn = document.getElementById(`setBoat_${boat.id}`).value.trim();
+        if (bn) boat.name = bn;
+        boat.cabins.forEach(c => {
+          const cn = document.getElementById(`setCabName_${boat.id}_${c.id}`).value.trim();
+          if (cn) c.name = cn;
+          c.type = document.getElementById(`setCabType_${boat.id}_${c.id}`).value;
+        });
+      });
+      if (isCloudMode) {
+        await setDoc(doc(db, 'settings', 'boats'), { list: state.boats });
+        await setDoc(doc(db, 'settings', 'admins'), { emails: state.admins });
+      }
+      await addAuditEntry('تحديث إعدادات المراكب وقائمة المديرين');
+      closeSettingsModal();
+      renderAll();
+      showToast('تم حفظ الإعدادات بنجاح ✓');
+    };
+
+    window.downloadBackupJSON = function() {
+      const payload = { exportedAt: getNowTs(), boats: state.boats, bookings: state.bookings };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `Shepherd_Backup_${getTodayISO()}.json`; a.click(); URL.revokeObjectURL(url);
+      showToast('تم تحميل النسخة الاحتياطية JSON ✓');
+    };
+
+    window.restoreBackupJSON = function(e) {
+      if (!isAdmin()) return;
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (!Array.isArray(data.bookings)) throw new Error();
+          if (isCloudMode) {
+            if (Array.isArray(data.boats) && data.boats.length === 2) await setDoc(doc(db, 'settings', 'boats'), { list: data.boats.map(normalizeBoatCabins) });
+            for (const b of data.bookings) await setDoc(doc(db, 'bookings', b.id || ('bk'+Date.now())), b);
+          } else {
+            if (Array.isArray(data.boats) && data.boats.length === 2) state.boats = data.boats.map(normalizeBoatCabins);
+            state.bookings = data.bookings;
+            renderAll();
+          }
+          await addAuditEntry(`استعادة نسخة احتياطية (${data.bookings.length} حجوزات)`);
+          closeSettingsModal();
+          showToast('تمت استعادة النسخة الاحتياطية بنجاح ✓');
+        } catch (err) { showToast('ملف النسخة الاحتياطية غير صالح', 'error'); }
       };
       reader.readAsText(file);
+    };
+
+    window.openAuditModal = () => { renderAuditList(); document.getElementById('auditModal').classList.remove('hidden'); };
+    window.closeAuditModal = () => document.getElementById('auditModal').classList.add('hidden');
+    function renderAuditList() {
+      const el = document.getElementById('auditListBody');
+      if (!state.auditLog.length) { el.innerHTML = `<div class="py-8 text-center text-slate-400 text-sm">لا توجد أنشطة مسجلة</div>`; return; }
+      el.innerHTML = state.auditLog.map(l => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-2">
+          <div>
+            <div class="text-xs sm:text-sm font-bold text-slate-900">${l.action}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">بواسطة: <b>${l.user}</b> (${l.role==='admin'?'مدير':'موظف'})</div>
+          </div>
+          <span class="text-[10px] font-bold text-slate-400 shrink-0">${l.timestamp}</span>
+        </div>`).join('');
+    }
+
+    // ==================== 14. CONFIRM & TOAST ====================
+    function openConfirm(title, message, onOk) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      confirmCallback = onOk;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+    window.closeConfirmModal = () => { document.getElementById('confirmModal').classList.add('hidden'); confirmCallback = null; };
+    document.getElementById('confirmOkBtn').addEventListener('click', () => { if (typeof confirmCallback === 'function') confirmCallback(); closeConfirmModal(); });
+
+    let toastTimer = null;
+    function showToast(msg, type = 'success') {
+      const t = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      document.getElementById('toastDot').className = `w-2.5 h-2.5 rounded-full ${type==='error'?'bg-rose-500':'bg-emerald-400'}`;
+      t.classList.remove('hidden'); t.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 3200);
     }
   </script>
 </body>
